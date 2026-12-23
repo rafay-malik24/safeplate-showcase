@@ -1,6 +1,28 @@
-# SafePlate
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/safeplate-logo-dark.png">
+    <img src="docs/images/safeplate-logo.png" alt="SafePlate" width="314">
+  </picture>
+</h1>
 
-A web app for checking a Boston restaurant's City health-inspection record before you eat there.
+<p align="center"><b>Check a Boston restaurant's City health-inspection record before you eat there.</b></p>
+
+<p align="center">
+  <img alt="Cloudflare Workers and D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F38020?style=flat-square&logo=cloudflare&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Data: City of Boston, PDDL" src="https://img.shields.io/badge/data-City%20of%20Boston%20%C2%B7%20PDDL-555?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#screenshots"><b>Screenshots</b></a> ·
+  <a href="#architecture"><b>Architecture</b></a> ·
+  <a href="docs/architecture.md"><b>All diagrams</b></a> ·
+  <a href="docs/decisions.md"><b>Decisions</b></a> ·
+  <a href="#why-the-code-is-private"><b>Why the code is private</b></a>
+</p>
+
+<img src="docs/images/screens/home.webp" alt="SafePlate home screen: cuisine shortcuts, filter chips, the Help me choose banner and recently inspected places near Fenway" width="100%">
 
 > This repository holds documentation and architecture diagrams only. The application source code is private.
 > See [Why the code is private](#why-the-code-is-private).
@@ -60,6 +82,48 @@ first deploy. After that, the plan is:
 - a landing page, suggestions in the phone Home search field, and a performance pass against Lighthouse targets.
 
 If the City ever grants automated access to its data portal, the refresh can run unattended in CI.
+
+## Screenshots
+
+From the app running on the real City data, with results as of Nov 2, 2026. Photos in the app are illustrative stock
+photos, never a restaurant's own.
+
+**Nearby.** Places within half a mile on a map, with the same places listed in words beside it, nearest first.
+
+<img src="docs/images/screens/nearby.webp" alt="Nearby screen: a list of places within half a mile on the left, a map with pass and fail pins on the right" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/screens/restaurant.webp" alt="Restaurant page: name, address, latest City result and a risk estimate of 27 out of 100, Low"></td>
+    <td width="50%"><img src="docs/images/screens/restaurant-inspections.webp" alt="The Inspections section: a timeline of visits by date with the selected visit's result and violations"></td>
+  </tr>
+  <tr>
+    <td>A restaurant page: the latest City result and SafePlate's own 0 to 100 risk estimate.</td>
+    <td>Every visit on a timeline, with what the inspector found in plain English.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/screens/search-pizza.webp" alt="Search results for pizza: 161 kitchens with their latest result and risk"></td>
+    <td width="50%"><img src="docs/images/screens/chain-compare.webp" alt="Compare with other Starbucks locations: branches ranked by risk estimate, with this location marked"></td>
+  </tr>
+  <tr>
+    <td>Search by name, street, neighborhood or cuisine, with filters.</td>
+    <td>Compare one branch of a chain with its other Boston locations.</td>
+  </tr>
+</table>
+
+**Insights.** Boston-wide results for the last 12 months, by neighborhood.
+
+<img src="docs/images/screens/insights.webp" alt="Boston-wide insights: 12,393 inspections, 52% passed, a monthly chart and how inspections ended" width="100%">
+
+**On a phone.**
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/screens/phone-home.webp" alt="Home on a phone"></td>
+    <td width="33%"><img src="docs/images/screens/phone-nearby.webp" alt="Nearby on a phone: the map above a sheet with the list"></td>
+    <td width="33%"><img src="docs/images/screens/phone-restaurant.webp" alt="A restaurant page on a phone: latest result, risk and the Follow button"></td>
+  </tr>
+</table>
 
 ## Architecture
 

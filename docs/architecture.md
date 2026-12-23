@@ -440,7 +440,7 @@ flowchart LR
         bld --> rfr
     end
     subgraph gh ["GitHub"]
-        repo["Private repo"]
+        repo["Development repo<br/>private"]
         act["Actions<br/>monthly reminder issue"]
     end
     subgraph cfd ["Cloudflare"]
@@ -522,7 +522,7 @@ constraints and the alert trigger stayed in SQL.
 
 ## 12. Repository layout
 
-The private repository is an npm workspace with three packages plus supporting folders:
+The code in this repository is an npm workspace with three packages plus supporting folders:
 
 - `shared/` holds the API contract: the route table and the zod schemas for every request and response. The Worker
   and the frontend both import it.
@@ -536,9 +536,11 @@ The private repository is an npm workspace with three packages plus supporting f
 - `etl/` holds the Python loader and the mapping files it reads: ZIP to neighborhood, cuisine keywords, violation
   categories, plain-English violation wording, and chain overrides.
 - `scripts/` holds the dev launcher, the license report generator and documentation image rendering.
-- `docs/` holds the deploy guide, security controls, accessibility notes, the design system, the decision records
-  and the plan.
-- `.github/workflows/` holds the monthly data-refresh reminder.
+- `docs/` holds the deploy guide, security controls, accessibility notes, the design system, the query notes and
+  the decision records.
+
+The monthly data-refresh reminder is a GitHub workflow in my development repository. It is not copied here, so this
+repository does not open those issues.
 
 Because the sample-data adapter follows the same contract as the API, the frontend can run entirely on built-in
 data. The browser tests and early design work used that mode.

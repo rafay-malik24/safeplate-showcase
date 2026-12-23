@@ -1,6 +1,6 @@
 # SafePlate decisions
 
-These are the decisions recorded in SafePlate's private decision records and dated decision log, rewritten here in my
+These are the decisions recorded in SafePlate's [decision records](decisions/) and dated decision log, rewritten here in my
 own words. Each one covers the context at the time, what I chose, the options the record names, why, and what
 followed. Some date from the course version and were later replaced or extended. I kept them because they explain
 the current design.

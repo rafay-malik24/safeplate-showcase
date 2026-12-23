@@ -19,13 +19,14 @@
   <a href="#architecture"><b>Architecture</b></a> ·
   <a href="docs/architecture.md"><b>All diagrams</b></a> ·
   <a href="docs/decisions.md"><b>Decisions</b></a> ·
-  <a href="#why-the-code-is-private"><b>Why the code is private</b></a>
+  <a href="#run-it-locally"><b>Run it locally</b></a> ·
+  <a href="#project-map"><b>Code map</b></a>
 </p>
 
 <img src="docs/images/screens/home.webp" alt="SafePlate home screen: cuisine shortcuts, filter chips, the Help me choose banner and recently inspected places near Fenway" width="100%">
 
-> This repository holds documentation and architecture diagrams only. The application source code is private.
-> See [Why the code is private](#why-the-code-is-private).
+> This repository has SafePlate's source code as of December 13, 2026, copied from my development repository
+> without its commit history, along with the docs and architecture diagrams.
 
 ## What it is
 
@@ -331,16 +332,73 @@ from the lockfile.
 | Alert preference settings and a personal data download | Planned |
 | Landing page and performance pass | Planned |
 
-## Why the code is private
+## Run it locally
 
-SafePlate began as a course project, and I am now taking it to real users as a product. While it is pre-launch I am
-keeping the source private. That protects the work, and it keeps integration and security details out of public view.
+You need **Node.js 24+**, **Python 3.12+** and **Git**. No database server: D1 runs locally inside Wrangler.
 
-This repository shows how SafePlate is designed and built: the architecture, the data model, the main flows and the
-decisions behind them. If you would like to see the code, I am happy to do a walkthrough or a screen-share. You can
-reach me through my GitHub profile, [github.com/rafay-malik24](https://github.com/rafay-malik24).
+1. **Install the code.**
+   ```bash
+   git clone https://github.com/rafay-malik24/safeplate-showcase safeplate
+   cd safeplate
+   npm install
+   ```
+2. **Download the data.**
+   - From Analyze Boston, download the CSV of
+     [Food Establishment Inspections](https://data.boston.gov/dataset/food-establishment-inspections) and save
+     it as `data/raw/food_inspections.csv`.
+   - Download the CSV of
+     [Active Food Establishment Licenses](https://data.boston.gov/dataset/active-food-establishment-licenses) and
+     save it as `data/raw/active_licenses.csv`.
+   - These files are never committed.
+3. **Build the data and load the local D1.** About a minute.
+   ```bash
+   python -m venv etl/.venv
+   etl/.venv/Scripts/python -m pip install -r etl/requirements.txt    # macOS/Linux: etl/.venv/bin/python
+   npm run d1:build          # ETL → data/build/safeplate.sqlite → derived values, snapshots → d1-data.sql
+   npm run d1:local          # schema + lookups + data into the local D1 (.wrangler/)
+   ```
+4. **Local settings.** Copy `worker/.dev.vars.example` to `worker/.dev.vars` and fill in `SESSION_SECRET`. With
+   `DEV_LOGIN=1` you can sign in at `http://localhost:5173/api/v1/auth/dev?email=you@example.com` without Google;
+   the e-mail in `ADMIN_EMAILS` gets the Admin demo. Optional: `VITE_GOOGLE_MAPS_API_KEY` in `frontend/.env.local`
+   for the Google map.
+5. **Start the app.**
+   ```bash
+   npm run dev               # the Worker on :8787 + the app on :5173
+   ```
+   Open <http://localhost:5173>.
+
+To try the interface without any data, run `npm run dev:mock`. It uses built-in sample data. Deploying to
+Cloudflare: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+### Useful commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `npm run dev:mock` | App + Worker on the local D1 / app only on sample data |
+| `npm run d1:build` · `npm run d1:local` | Build the data from the City CSVs · load it into the local D1 |
+| `npm run d1:refresh` | Update the live data from newly downloaded CSVs, keeping every account, follow and review (`-- --dry-run` to preview; [docs/DEPLOY.md](docs/DEPLOY.md#refreshing-the-city-data)) |
+| `npm run typecheck` · `npm run build` | TypeScript checks · production build |
+| `npm run test:api` | Worker API + security tests (a throwaway local D1) |
+| `npm run test:a11y` | Browser tests with axe accessibility checks, desktop + phone (sample data) |
+| `npm run test:e2e` | With `npm run dev` running: every screen on the real data + sign in, follow, review, delete account |
+| `npm run deploy` | Build the app and deploy the Worker ([docs/DEPLOY.md](docs/DEPLOY.md)) |
+| `npm run licenses` | Regenerate the third-party license list |
+
+## Project map
+
+| Path | What's there |
+|---|---|
+| `d1/` | `schema.sql` (tables, indexes, the alert trigger) · `lookups.sql` |
+| `etl/` | `load.py` + the mapping files it reads (ZIP → neighborhood, cuisine keywords, violation categories, chain merges) |
+| `worker/` | The Cloudflare Worker: `src/` (Hono app, routes, sessions, Google sign-in, spend guard), `scripts/d1-build.ts`, `test/`, `wrangler.jsonc` |
+| `shared/` | zod schemas + the route table for every API request and response |
+| `frontend/` | React app: `src/screens/` (one folder per screen), `src/ui/` (components), `src/data/` (API client + sample data) |
+| `scripts/` | Dev launcher, license list; `docs-images/` renders the README images |
+| `docs/` | [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) and the [decision records](docs/decisions/) · [DEPLOY](docs/DEPLOY.md) · [SECURITY](docs/SECURITY.md) · [ACCESSIBILITY](docs/ACCESSIBILITY.md) · [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) · [QUERIES](docs/QUERIES.md) |
+| `docs/images/` | Logo and screenshots used in this README (the C4 diagrams describe the course version) |
 
 ---
 
-© 2026 Rafay Malik. All rights reserved. This repository contains documentation only.
+© 2026 Rafay Malik. All rights reserved. The code is public to read and run, but it is not open source.
+Third-party code, fonts and images keep their own licenses: [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md), [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
 Data: City of Boston, Analyze Boston. Maps: Google Maps, or © OpenStreetMap contributors.

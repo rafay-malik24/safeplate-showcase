@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C2 · Containers · SafePlate Boston</title>
+<link rel="stylesheet" href="c4.css">
+<div id="diagram"></div>
+<script src="c4.js"></script>
+<script>
+C4.render({
+  width: 1280, height: 1680,
+  title: "SafePlate Boston: containers", subtitle: "C4 level 2",
+  legend: { x: 500, y: 1400, w: 760, cols: 2, items: [
+    { type: "person", text: "Person" },
+    { type: "external", text: "External software system" },
+    { type: "container", text: "Container (runs or stores data)" },
+    { type: "boundary", text: "Software system boundary" },
+    { type: "db", text: "Database container" },
+    { type: "arrow", text: "Relationship: what it does\n[technology]" },
+    { type: "library", text: "Shared code library (compiled into the\nWeb App and the API, not deployed alone)" },
+    { type: "note", text: "Note" },
+  ] },
+  boundaries: [
+    { x: 30, y: 370, w: 960, h: 990, title: "SafePlate Boston", kind: "[Software System]" },
+  ],
+  nodes: [
+    { id: "diner", type: "person", x: 250, y: 70, w: 300, h: 220, title: "Diner",
+      desc: "Boston diners and Northeastern\nstudents checking where to eat." },
+    { id: "admin", type: "person", x: 640, y: 70, w: 300, h: 220, title: "Admin",
+      desc: "Team member who records an\ninspection for the alert demo." },
+
+    { id: "web", type: "container", browser: true, x: 380, y: 420, w: 340, h: 190, title: "Web App",
+      kind: "Container: React 19 + Vite SPA",
+      desc: "Runs in the browser: Nearby map, search,\nrestaurant pages, insights, following\nand alerts, admin demo." },
+    { id: "shared", type: "library", x: 50, y: 640, w: 270, h: 180, title: "Shared contract",
+      kind: "Library: TypeScript + zod · shared/",
+      desc: "zod schemas and the route\ntable for every /api/v1 call." },
+    { id: "api", type: "container", x: 380, y: 730, w: 340, h: 200, title: "API",
+      kind: "Container: Node 24 + Fastify 5 + TypeScript",
+      desc: "/api/v1, zod-validated requests and\nresponses. Server-side sessions, CSRF,\nrate limits. Calls stored procedures." },
+    { id: "db", type: "db", x: 410, y: 1070, w: 280, h: 230, title: "Database",
+      kind: "Container: MySQL 8",
+      desc: "14 tables (3NF), views,\nstored procedures, triggers.\nAll data logic in SQL (no ORM)." },
+    { id: "etl", type: "container", x: 50, y: 1090, w: 220, h: 190, title: "ETL",
+      kind: "Container: Python +\npandas + PyMySQL",
+      desc: "Batch loader: rebuilds\ninspections, assigns\nneighborhoods and chains." },
+
+    { id: "osm", type: "external", x: 1030, y: 405, w: 230, h: 170, title: "OpenStreetMap", kind: "Software System, external",
+      desc: "Map tiles." },
+    { id: "geo", type: "external", x: 1030, y: 635, w: 230, h: 190, title: "Browser\nGeolocation", kind: "Browser API, external",
+      desc: "Position for one\nrequest. Never stored." },
+    { id: "ab", type: "external", x: 90, y: 1430, w: 320, h: 180, title: "City of Boston,\nAnalyze Boston", kind: "Software System, external",
+      desc: "Food Establishment Inspections and\nActive Food Establishment Licenses." },
+  ],
+  notes: [
+    { x: 728, y: 1120, w: 248, head: "trg_inspection_after_insert",
+      text: "After each new INSPECTION row,\na fail or closure creates one\nALERT row per follower." },
+  ],
+  edges: [
+    { path: ["diner.b", "web.t-80"], at: [436, 335], label: "uses", sub: "[HTTPS]" },
+    { path: ["admin.b", "web.t+80"], at: [712, 335], w: 210, label: "records a demo inspection", sub: "[HTTPS, admin account]" },
+    { path: ["web.b", "api.t"], at: [550, 670], w: 250, label: "JSON over /api/v1", sub: "[cookie session, CSRF token]" },
+    { path: ["web.l+60", [185, 575], "shared.t"], at: [270, 575], w: 150, label: "imports schemas\nand typed fetchers" },
+    { path: ["api.l+40", [185, 870], "shared.b"], at: [272, 870], w: 160, label: "registers routes,\nvalidates with zod" },
+    { path: ["api.b", "db.t"], at: [550, 1000], w: 300, label: "CALL `sp_*` / parameterized SQL", sub: "[as safeplate_app, least privilege]" },
+    { path: ["etl.r", [410, 1185]], at: [340, 1185], w: 136, label: "upserts as\nsafeplate_migrator" },
+    { path: ["ab.t-10", [240, 1280]], at: [240, 1395], w: 190, label: "downloaded CSVs", sub: "[saved to data/raw/]" },
+    { path: ["web.r-45", [1030, 470]], at: [875, 470], label: "map tiles", sub: "[HTTPS]" },
+    { path: ["web.r+50", [890, 565], [890, 730], "geo.l"], at: [890, 655], w: 170, label: "location for\none request" },
+    { path: ["db.r", [728, 1185]], dashed: true, noArrow: true },
+  ],
+});
+</script>

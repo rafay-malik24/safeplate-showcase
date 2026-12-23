@@ -1,0 +1,92 @@
+/* C4 diagram styles (C4 model colours, draw.io-style shapes). Rendered by scripts/docs-images/render-diagrams.mjs. */
+:root {
+  --person: #08427b;
+  --person-line: #073b6f;
+  --system: #1168bd;
+  --system-line: #0b4884;
+  --container: #438dd5;
+  --container-line: #3c7fc0;
+  --container-alt: #23a2d9;
+  --container-alt-line: #0e7dad;
+  --component: #85bbf0;
+  --component-line: #5d9bd5;
+  --component-ink: #0b2540;
+  --external: #8c8c8c;
+  --external-line: #6b6b6b;
+  --line: #4a4a4a;
+  --boundary: #888;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+html, body { margin: 0; background: #fff; }
+#diagram { position: relative; background: #fff; overflow: hidden; color: #222; }
+#diagram svg.layer { position: absolute; inset: 0; overflow: visible; }
+
+.title { position: absolute; left: 28px; top: 22px; font-size: 22px; font-weight: 700; color: #333; }
+.title small { display: block; font-size: 14px; font-weight: 400; color: #666; margin-top: 3px; }
+
+/* boundary labels sit inside, bottom-left */
+.blabel { position: absolute; color: #444; line-height: 1.25; }
+.blabel b { display: block; font-size: 20px; }
+.blabel span { display: block; font-size: 14px; color: #666; }
+.blabel.group b { font-size: 16px; }
+.blabel.group span { font-size: 13px; }
+
+/* boxes */
+.node { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; color: #fff; padding: 12px 14px; line-height: 1.28; }
+.node .t { font-weight: 700; font-size: 19px; }
+.node .k { font-size: 14px; margin-top: 2px; opacity: .95; }
+.node .d { font-size: 14px; margin-top: 9px; opacity: .92; }
+.node .d.mono, .node .mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; }
+.node .list { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; margin-top: 8px; text-align: left;
+  columns: var(--cols, 1); column-gap: 22px; line-height: 1.45; }
+.node .list div { break-inside: avoid; white-space: nowrap; }
+.rect { border-radius: 10px; border: 1.5px solid; }
+.system { background: var(--system); border-color: var(--system-line); }
+.container { background: var(--container); border-color: var(--container-line); }
+.external { background: var(--external); border-color: var(--external-line); }
+.component { background: var(--component); border-color: var(--component-line); color: var(--component-ink); }
+.component .k { opacity: .85; }
+.component .d { opacity: 1; }
+/* shared code library: not a container (it doesn't run or store data on its own) */
+.library { background: #e4eefa; border: 2px dashed var(--container); color: var(--component-ink); }
+.library .k { opacity: .9; }
+.library .d { opacity: 1; }
+.table .t { font-size: 15px; letter-spacing: .2px; }
+.table .k { font-size: 12px; }
+.table .d { font-size: 12.5px; margin-top: 5px; }
+
+/* browser-window container */
+.browser { padding-top: 34px; }
+.browser::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24px; border-radius: 9px 9px 0 0;
+  background: rgba(0, 0, 0, .16); }
+.browser i { position: absolute; top: 7px; width: 10px; height: 10px; border-radius: 2px; background: rgba(255, 255, 255, .55); }
+
+/* shapes drawn in SVG behind their text (person, cylinder) */
+.shape { position: absolute; overflow: visible; }
+
+.note { position: absolute; box-sizing: border-box; background: #fff8d8; border: 1.5px solid #d8bf6a; border-radius: 6px;
+  padding: 10px 12px; font-size: 13.5px; line-height: 1.35; color: #3a3220; }
+.note b { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 13px; }
+.note code, .label code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: .95em; }
+
+/* key (legend) */
+.legend { position: absolute; box-sizing: border-box; background: #fff; border: 1.5px solid #c9c9c9; border-radius: 10px;
+  padding: 10px 14px 12px; color: #2a2a2a; }
+.legend__t { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.legend__grid { display: grid; column-gap: 18px; row-gap: 8px; }
+.legend__row { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.3; }
+.sw { flex: 0 0 52px; height: 32px; box-sizing: border-box; border-radius: 6px; display: block; }
+.sw svg { display: block; }
+.sw--system { background: var(--system); border: 1.5px solid var(--system-line); }
+.sw--external { background: var(--external); border: 1.5px solid var(--external-line); }
+.sw--container { background: var(--container); border: 1.5px solid var(--container-line); }
+.sw--component { background: var(--component); border: 1.5px solid var(--component-line); }
+.sw--library { background: #e4eefa; border: 2px dashed var(--container); }
+.sw--boundary { border: 2px dashed var(--boundary); border-radius: 8px; }
+.sw--note { background: #fff8d8; border: 1.5px solid #d8bf6a; }
+
+/* relationship labels on white boxes */
+.label { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #e2e2e2; padding: 3px 7px;
+  font-size: 13.5px; line-height: 1.3; color: #1d1d1d; text-align: center; transform: translate(-50%, -50%); }
+.label em { display: block; font-style: normal; color: #666; font-size: 12.5px; }

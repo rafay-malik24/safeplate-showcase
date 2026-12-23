@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C3 · Database components · SafePlate Boston</title>
+<link rel="stylesheet" href="c4.css">
+<div id="diagram"></div>
+<script src="c4.js"></script>
+<script>
+// table boxes: 175 x 104, three columns in City data
+const T = (id, x, y, title, desc, w = 175) => ({ id, type: "table", x, y, w, h: 104, title, kind: "Table", desc });
+const C1 = 640, C2 = 845, C3 = 1050, R1 = 890, R2 = 1040, R3 = 1190;
+C4.render({
+  width: 1300, height: 1690,
+  legend: { x: 30, y: 1452, w: 724, cols: 2, items: [
+    { type: "container", text: "Container (runs or stores data)" },
+    { type: "boundary", text: "Container boundary; inner dashed\nboxes group the tables" },
+    { type: "component", text: "Component: the objects in one SQL file;\ntables use the same style, marked [Table]" },
+    { type: "arrow", text: "Relationship: what it does [technology];\nbetween tables, foreign key → referenced table" },
+  ] },
+  title: "SafePlate Boston: database components", subtitle: "C4 level 3 · db/schema · arrows between tables: foreign key → referenced table",
+  boundaries: [
+    { x: 30, y: 270, w: 1240, h: 1150, title: "Database", kind: "[Container: MySQL 8, schema safeplate]" },
+    { group: true, x: 610, y: 300, w: 420, h: 340, title: "App data", kind: "[accounts and activity]" },
+    { group: true, x: 1050, y: 300, w: 200, h: 340, title: "Infrastructure", kind: "[outside the ER]" },
+    { group: true, x: 610, y: 860, w: 640, h: 512, title: "City data", kind: "[loaded by the ETL, 3NF]" },
+  ],
+  nodes: [
+    { id: "api", type: "container", x: 300, y: 70, w: 460, h: 150, title: "API",
+      kind: "Container: Node 24 + Fastify 5 + TypeScript",
+      desc: "Connects as safeplate_app: SELECT, INSERT,\nUPDATE, DELETE, EXECUTE. No schema changes." },
+
+    { id: "procs", type: "component", x: 60, y: 330, w: 460, h: 320, title: "Stored procedures",
+      kind: "Component: 05_procedures.sql", cols: 2,
+      desc: "One per screen. List procedures share sp_emit_cards.\nsp_admin_add_inspection inserts the demo inspection.",
+      list: ["sp_nearby", "sp_search", "sp_suggest", "sp_establishment_detail", "sp_establishment_history", "sp_risk_distribution",
+        "sp_chain_comparison", "sp_follows", "sp_alerts", "sp_recovery", "sp_city_insights", "sp_neighborhood_insights",
+        "sp_reviews_vs_inspections", "sp_admin_add_inspection", "sp_emit_cards", "sp_page_reset"] },
+    { id: "views", type: "component", x: 60, y: 740, w: 460, h: 300, title: "Views and functions",
+      kind: "Component: 04_views.sql", cols: 2,
+      desc: "Derived values, computed on read and never stored:\nlatest result, risk score (0-100), recovery.",
+      list: ["v_latest_inspection", "v_risk_score", "v_establishment_card", "v_inspection_summary", "v_recovery", "v_search_text",
+        "v_chain_locations", "v_neighborhood_summary", "v_violation_type_usage", "v_as_of", "fn_risk_score()", "fn_search_key()"] },
+
+    T("review", 640, 330, "REVIEW", "rating 1-5, body ≤ 2,000\none per user per place", 170),
+    T("user", 840, 330, "APP_USER", "email UNIQUE, bcrypt\nhash, role", 170),
+    T("follow", 640, 480, "FOLLOW", "PK (user_id, license_no)", 170),
+    T("alert", 840, 480, "ALERT", "is_read; UNIQUE\n(user, inspection)", 170),
+    T("session", 1066, 330, "USER_SESSION", "SHA-256 token hash PK\nidle + absolute expiry", 168),
+    T("load", 1066, 480, "DATA_LOAD", "one row per ETL run\nas_of_date", 168),
+
+    { id: "trg", type: "component", x: 830, y: 668, w: 420, h: 144, title: "Triggers", kind: "Component: 06_triggers.sql",
+      desc: "`trg_inspection_after_insert`: a fail or closure adds\none ALERT per follower (off while the ETL loads).\n`trg_app_user_before_insert / _update`: tidy emails." },
+
+    { id: "idx", type: "component", x: 60, y: 1120, w: 460, h: 236, title: "Indexes", kind: "Component: 03_indexes.sql",
+      desc: "Each one is justified by a comment in the file.",
+      list: ["INSPECTION (license_no, inspected_at) UNIQUE", "ESTABLISHMENT (latitude, longitude): nearby box",
+        "FULLTEXT ESTABLISHMENT (business_name, dba_name)", "INSPECTION_VIOLATION (inspection_id, code, status)",
+        "ALERT (user_id, is_read, created_at)", "FOLLOW (license_no): trigger fan-out"] },
+
+    T("est", C1, R1, "ESTABLISHMENT", "license_no PK; name,\naddress, lat/lng, cuisine"),
+    T("insp", C2, R1, "INSPECTION", "inspection_id PK\nUNIQUE (license, time)"),
+    T("result", C3, R1, "RESULT_TYPE", "City result codes →\ncategory, is_failure"),
+    T("hood", C1, R2, "NEIGHBORHOOD", "name UNIQUE"),
+    T("iv", C2, R2, "INSPECTION_\nVIOLATION", "one cited violation"),
+    T("vt", C3, R2, "VIOLATION_TYPE", "severity 1-3 (CHECK),\nplain-English line"),
+    T("chain", C1, R3, "CHAIN", "3+ locations with the\nsame normalized name"),
+    T("vc", C3, R3, "VIOLATION_\nCATEGORY", "pests, temperature, …"),
+
+    { id: "etl", type: "container", x: 780, y: 1490, w: 310, h: 160, title: "ETL",
+      kind: "Container: Python + pandas + PyMySQL", desc: "Connects as safeplate_migrator." },
+  ],
+  edges: [
+    // callers
+    { path: [[360, 220], [360, 330]], at: [360, 268], w: 170, label: "CALL `sp_*`", sub: "[as safeplate_app]" },
+    { path: [[725, 220], "review.t"], at: [725, 268], w: 250, label: "INSERT / UPDATE / DELETE with ?", sub: "[users, follows, reviews, alerts]" },
+    { path: ["api.r", [1150, 145], "session.t"], at: [960, 145], w: 170, label: "session rows", sub: "[token hash only]" },
+    { path: ["etl.t-3", [932, 1372]], at: [932, 1432], w: 300, label: "upserts as safeplate_migrator", sub: "[@disable_alerts = 1; adds a DATA_LOAD row]" },
+    // inside the database
+    { path: ["procs.b", "views.t"], at: [290, 695], label: "read" },
+    { path: [[520, 530], "follow.l"], at: [568, 530], w: 92, label: "sp_follows,\nsp_alerts" },
+    { path: [[520, 940], [640, 940]], at: [578, 940], w: 100, label: "computed\nfrom" },
+    { path: ["idx.r", [610, 1238]], at: [565, 1238], w: 80, label: "speed up" },
+    { path: [[932, 890], [932, 812]], at: [932, 851], w: 120, label: "AFTER INSERT" },
+    { path: [[925, 668], "alert.b"], at: [925, 622], w: 190, label: "INSERT … SELECT\nFROM FOLLOW" },
+    // foreign keys, app side
+    { path: ["review.r", "user.l"] },
+    { path: [[810, 490], [840, 426]] },
+    { path: ["alert.t", "user.b"] },
+    { path: ["session.l", "user.r"] },
+    { path: [[790, 584], [790, 890]], at: [790, 845], w: 104, label: "FK license_no" },
+    // foreign keys, City data
+    { path: ["insp.l", "est.r"] },
+    { path: ["insp.r", "result.l"] },
+    { path: ["est.b", "hood.t"] },
+    { path: [[640, 980], [624, 980], [624, 1242], [640, 1242]] },
+    { path: ["iv.t", "insp.b"] },
+    { path: ["iv.r", "vt.l"] },
+    { path: ["vt.b", "vc.t"] },
+  ],
+});
+</script>

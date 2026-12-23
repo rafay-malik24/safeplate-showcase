@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C1 · System Context · SafePlate Boston</title>
+<link rel="stylesheet" href="c4.css">
+<div id="diagram"></div>
+<script src="c4.js"></script>
+<script>
+C4.render({
+  width: 1200, height: 1010,
+  title: "SafePlate Boston: system context", subtitle: "C4 level 1",
+  legend: { x: 940, y: 346, w: 246, items: [
+    { type: "person", text: "Person" },
+    { type: "system", text: "Software system (ours)" },
+    { type: "external", text: "External software\nsystem" },
+    { type: "arrow", text: "Relationship:\nwhat it does\n[technology]" },
+  ] },
+  nodes: [
+    { id: "diner", type: "person", x: 150, y: 80, w: 330, h: 240, title: "Diner",
+      desc: "Boston diners and Northeastern students\nchecking where to eat." },
+    { id: "admin", type: "person", x: 720, y: 80, w: 330, h: 240, title: "Admin",
+      desc: "Team member who records an\ninspection for the alert demo." },
+    { id: "sys", type: "system", x: 370, y: 440, w: 460, h: 220, title: "SafePlate Boston",
+      desc: "Shows inspection results, risk estimates and\nnearby places. Lets people follow places and\nget an alert when one fails." },
+    { id: "ab", type: "external", x: 30, y: 790, w: 360, h: 190, title: "City of Boston, Analyze Boston", kind: "Software System, external",
+      desc: "Open data: Food Establishment Inspections\nand Active Food Establishment Licenses\nCSVs, loaded by the ETL." },
+    { id: "osm", type: "external", x: 420, y: 790, w: 360, h: 190, title: "OpenStreetMap", kind: "Software System, external",
+      desc: "Map tiles, shown in the browser\n(attribution on every map)." },
+    { id: "geo", type: "external", x: 810, y: 790, w: 360, h: 190, title: "Browser Geolocation", kind: "Browser API, external",
+      desc: "The device's position, asked once when\nsomeone picks \"Your location\".\nNever stored or logged." },
+  ],
+  edges: [
+    { path: ["diner.b", "sys.t-110"], at: [400, 382], w: 270,
+      label: "Finds places, reads inspection history\nand risk, follows places, reads alerts", sub: "[HTTPS]" },
+    { path: ["admin.b", "sys.t+110"], at: [800, 382], w: 240,
+      label: "Records a demo inspection that\nfires the alert trigger", sub: "[HTTPS, admin account]" },
+    { path: ["ab.t", [210, 590], "sys.l+40"], at: [210, 700], w: 250,
+      label: "Inspection and license CSVs,\ndownloaded and loaded by the ETL", sub: "[CSV files, batch]" },
+    { path: ["sys.b", "osm.t"], at: [600, 724], w: 170, label: "Loads map tiles", sub: "[HTTPS, from the browser]" },
+    { path: ["sys.r+40", [990, 590], "geo.t"], at: [990, 700], w: 250,
+      label: "Asks for the position,\nfor one request only", sub: "[Geolocation API]" },
+  ],
+});
+</script>

@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>C3 · API components · SafePlate Boston</title>
+<link rel="stylesheet" href="c4.css">
+<div id="diagram"></div>
+<script src="c4.js"></script>
+<script>
+const P = (id, x, y, title, desc) => ({ id, type: "component", x, y, w: 255, h: 140, title, kind: "Component: Fastify plugin", desc });
+const D = (id, x, title, kind, desc) => ({ id, type: "component", x, y: 1110, w: 214, h: 180, title, kind, desc });
+C4.render({
+  width: 1240, height: 1810,
+  title: "SafePlate Boston: API components", subtitle: "C4 level 3 · backend/src",
+  legend: { x: 30, y: 1440, w: 474, items: [
+    { type: "container", text: "Container (runs or stores data)" },
+    { type: "db", text: "Database container" },
+    { type: "library", text: "Shared code library (compiled into the Web App\nand the API, not deployed alone)" },
+    { type: "component", text: "Component: a module in backend/src" },
+    { type: "boundary", text: "Container boundary; the inner dashed box\ngroups the plugins" },
+    { type: "arrow", text: "Relationship: what it does [technology]" },
+  ] },
+  boundaries: [
+    { x: 30, y: 320, w: 1180, h: 1080, title: "API", kind: "[Container: Node 24 + Fastify 5 + TypeScript]" },
+    { group: true, x: 55, y: 640, w: 1130, h: 385, title: "plugins/", kind: "[one Fastify plugin per area, under /api/v1]" },
+  ],
+  nodes: [
+    { id: "web", type: "container", browser: true, x: 150, y: 70, w: 320, h: 180, title: "Web App",
+      kind: "Container: React 19 + Vite SPA", desc: "Typed fetchers built from\nthe shared route table." },
+    { id: "shared", type: "library", x: 710, y: 70, w: 320, h: 180, title: "Shared contract",
+      kind: "Library: TypeScript + zod · shared/", desc: "shared/src/api.ts: method, path,\nauth and schemas per route." },
+
+    { id: "pipe", type: "component", x: 110, y: 370, w: 400, h: 190, title: "HTTP pipeline",
+      kind: "Component: app.ts hooks + session.ts",
+      desc: "@fastify/helmet (strict CSP), rate-limit,\ncookie, csrf-protection + Origin check.\nLoads the session by SHA-256 token hash." },
+    { id: "route", type: "component", x: 670, y: 370, w: 400, h: 190, title: "Route registration",
+      kind: "Component: route.ts addRoute()",
+      desc: "Registers each route from the route table:\nzod validation and response serialization,\nrequireUser / requireAdmin by auth level." },
+
+    P("est", 77, 670, "establishments.ts", "nearby, search, suggest, detail,\ninspections, reviews (read + write)"),
+    P("chains", 354, 670, "chains.ts", "chains, chain compare,\nneighborhoods, violation types"),
+    P("insights", 631, 670, "insights.ts", "recovery, reviews vs\ninspections, neighborhoods, city"),
+    P("health", 908, 670, "health.ts", "health (DB ping),\nmeta (data freshness)"),
+    P("auth", 354, 826, "auth.ts", "register, login, logout, me, csrf;\nbcrypt cost 12, login limits"),
+    P("me", 631, 826, "me.ts", "follows, alerts, mark as read,\nDELETE /me (cascades)"),
+    P("admin", 908, 826, "admin.ts", "record an inspection (fires\nthe trigger), delete a review"),
+
+    D("log", 55, "logging.ts", "Component: pino", "Redacts cookies, tokens,\npasswords, CSRF. Strips\nlat/lng from logged URLs."),
+    D("cache", 284, "cache.ts", "Component: TtlCache", "In-memory, 10 minutes,\npublic data-wide reads\nonly. Admin writes clear it."),
+    D("map", 513, "db/map.ts", "Component: row mapping", "Rows → shared types:\ncamelCase, booleans,\ndates. No math."),
+    D("pool", 742, "db/pool.ts", "Component: mysql2 pool", "execute() with ? params,\ncallProc(), transaction().\nmultipleStatements off."),
+    D("queries", 971, "db/queries.ts", "Component: SQL text", "CALL whitelist of 14\nprocedures + plain\nstatements (users, follows)."),
+
+    { id: "db", type: "db", x: 529, y: 1470, w: 640, h: 290, ry: 18, title: "Database", kind: "Container: MySQL 8", mono: true, descSize: 15.5,
+      desc: "sp_search · sp_suggest · sp_nearby\nsp_establishment_detail · sp_recovery\nsp_city_insights · sp_chain_comparison · …\nviews: v_risk_score · v_recovery\nv_establishment_card · …" },
+  ],
+  edges: [
+    { path: ["web.b", "pipe.t"], at: [310, 290], w: 170, label: "JSON requests", sub: "[HTTPS, /api/v1]" },
+    { path: ["shared.b", "route.t"], at: [870, 292], w: 160, label: "route table and\nzod schemas" },
+    { path: ["pipe.r", "route.l"], at: [590, 465], w: 116, label: "signed-in,\nCSRF-checked\nrequest" },
+    { path: ["route.b", [870, 640]], at: [870, 600], w: 220, label: "registers each handler\nwith its schemas" },
+    { path: [[162, 1025], "log.t"], at: [162, 1068], w: 200, label: "request and error logs" },
+    { path: [[391, 1025], "cache.t"], at: [391, 1068], w: 200, label: "cached public reads" },
+    { path: [[620, 1025], "map.t"], at: [620, 1068], w: 200, label: "rows → JSON" },
+    { path: [[849, 1025], "pool.t"], at: [849, 1068], w: 200, label: "callProc / query / exec" },
+    { path: [[1078, 1025], "queries.t"], at: [1078, 1068], w: 200, label: "SQL by name" },
+    { path: ["pool.b", [849, 1470]], at: [849, 1400], w: 270, label: "CALL `sp_*` and ? parameters", sub: "[as safeplate_app]" },
+  ],
+});
+</script>

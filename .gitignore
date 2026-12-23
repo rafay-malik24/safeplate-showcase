@@ -1,0 +1,79 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+scripts/.mysql-*.cnf
+*.pem
+certs/
+
+# City data (downloaded locally, never committed)
+data/raw/*
+!data/raw/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
+
+# Design research output (local only, never ships)
+research/raw/
+research/screenshots/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Phase 1B research output (local only, never ships)
+research/traces/
+research/showcase/
+research/catalog/
+research/media-src/
+research/lighthouse/
+research/fonts/cache/
+research/compare/
+research/loop/
+design-lab/qa/out/
+
+# Design lab (local QA output + generated texture data URIs: node design-lab/qa/media.mjs)
+design-lab/qa/out/
+design-lab/textures/
+design-lab/qa/fx*/
+# Phase 1D app-UI research screenshots (local only, never ships)
+research/app-ui/shots/
+
+# Screenshots and frames stay local (Rafay, 2026-12-01: commit code files only)
+research/fonts/specimens/
+**/shots/
+**/frames/
+design-lab/posters/*.webp
+design-lab/posters/*.jpg
+design-lab/posters/*.png
+
+# Generated SQL with passwords (npm run db:users)
+db/setup/*.local.sql
+data/build/
+
+# Cloudflare local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

@@ -1,0 +1,282 @@
+# SafePlate
+
+A web app for checking a Boston restaurant's City health-inspection record before you eat there.
+
+> This repository holds documentation and architecture diagrams only. The application source code is private.
+> See [Why the code is private](#why-the-code-is-private).
+
+## What it is
+
+The City of Boston inspects every restaurant, café, food truck and market it licenses, and it publishes the results
+as open data. Almost nobody looks them up before grabbing lunch. The published inspections file is one row per cited
+violation with no inspection ID, so it is hard to read as a history of one place. SafePlate turns those records into
+an app: you can see what is near you on a map, read a place's inspection history in plain English, compare it with
+its neighborhood or the rest of its chain, and follow your regular spots so you get an alert when one fails.
+
+It is for anyone choosing where to eat in Boston, on a phone or a desktop. The default area is Fenway, near
+Northeastern, where the project started as a two-person team project for CS 3200 (Database Design). After the course
+I rebuilt it on Cloudflare to put it in front of real users. The data comes from two City of Boston datasets on Analyze Boston, Food
+Establishment Inspections and Active Food Establishment Licenses, which are published under the Open Data Commons
+Public Domain Dedication and License (PDDL). SafePlate is independent of the City. Its 0 to 100 risk score is my own
+estimate and the app labels it that way.
+
+## What it does
+
+### Shipped on main
+
+- Nearby shows places within a quarter, half or one mile on a map, with a dashed ring for the radius and a list
+  beside it that gives the same information in words, nearest first. You can filter by the latest result (Pass,
+  Fail or Closed) and measure from your own location or from the center of any Boston neighborhood.
+- Search works by name, street, neighborhood or cuisine, with filters for latest result, risk, neighborhood,
+  cuisine, inspection date and violation type, for example places cited for pests in the last 12 months.
+  Suggestions appear while you type, and close misspellings still find the place.
+- Each restaurant page has the latest City result, the risk estimate, every inspection on a timeline with each
+  violation in plain English, comparisons with the neighborhood and with Boston, kitchens nearby, and user reviews.
+- On a chain location, a comparison lists every branch of the chain side by side, lowest risk estimate first.
+- Home is a feed for the chosen area with cuisine shortcuts, the newest City results nearby, and Help me choose,
+  four quick questions that re-rank nearby places as you answer them.
+- Insights cover all of Boston or one neighborhood over the last 12 months: pass rates, results by month, the most
+  common violations, neighborhoods side by side, how long places take to pass again after a fail, and whether
+  well-reviewed places also pass their inspections.
+- When a new Fail or Closed result is recorded for a place you follow, a database trigger creates an alert that
+  shows up in Following and on the bell.
+- Browsing, search and the map need no account. Signing in, with Google only, lets you follow places and post
+  reviews, and deleting the account removes your follows, alerts, reviews and sessions.
+- An admin can record an inspection, which shows the alert trigger working, and remove reviews.
+- One command brings the live database up to date from newly downloaded City files while keeping every account,
+  follow and review. A monthly GitHub issue reminds me to run it.
+
+Every result shows its inspection date, and the app shows when the City data was last loaded. All screens have phone
+and desktop layouts, light and dark themes, and keyboard and screen-reader support built to WCAG 2.2 AA.
+
+### In progress and planned
+
+The first production launch on Cloudflare is in progress: production credentials, the full data import and the
+first deploy. After that, the plan is:
+
+- a custom domain, which makes Cloudflare's edge cache and firewall rules available for the site;
+- an installable PWA with an offline app shell that never caches API responses or map tiles;
+- a settings API for alert preferences, and a download of your own data;
+- a landing page, suggestions in the phone Home search field, and a performance pass against Lighthouse targets.
+
+If the City ever grants automated access to its data portal, the refresh can run unattended in CI.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    diner["Diner<br/>phone or desktop"] --> spa["React web app<br/>in the browser"]
+    subgraph cf ["Cloudflare"]
+        assets["Static assets<br/>React build"]
+        worker["Worker<br/>Hono API at /api/v1"]
+        d1db[("D1<br/>SQLite")]
+        cron["Cron trigger<br/>spend guard"]
+        worker --> d1db
+        cron --> d1db
+    end
+    spa -->|"pages and scripts"| assets
+    spa -->|"JSON requests"| worker
+    worker -->|"code exchange"| gsign["Google sign-in<br/>OpenID Connect"]
+    spa -.->|"map"| maps["Google Maps<br/>or OpenStreetMap"]
+    city["City of Boston CSVs<br/>Analyze Boston"] -->|"ETL, build, refresh"| d1db
+```
+
+One Cloudflare Worker runs the whole server side. Pages and assets come straight from the static React build without
+running any Worker code, and only requests under `/api` reach the Hono app. The API reads from a D1 (SQLite) database
+in which each place's latest result, risk score and search keys are computed once per data load, and data-wide
+answers such as the insights are stored as finished JSON snapshots, so a typical request reads a handful of rows.
+Search, suggestions and Nearby run in memory over a short-lived catalog of active places. Google handles sign-in, and
+the Nearby map uses Google Maps with Leaflet and OpenStreetMap as the fallback. A scheduled job in the same Worker
+watches the account's usage and can take the site offline before a bill gets out of hand.
+
+More detail, including the data model, the request lifecycle and the course-era design, is in
+[docs/architecture.md](docs/architecture.md).
+
+## Key flows
+
+### Signing in with Google
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant W as Worker
+    participant G as Google
+    participant DB as D1
+    U->>B: Continue with Google
+    B->>W: GET auth/google/start
+    Note over W: sign-in rate limit, then new<br/>state, nonce and PKCE verifier
+    W-->>B: redirect to Google with a signed flow cookie
+    B->>G: account chooser and consent
+    G-->>B: redirect back with code and state
+    B->>W: GET auth/google/callback
+    Note over W: flow cookie signature and age,<br/>state must match
+    W->>G: exchange the code with the PKCE verifier
+    G-->>W: ID token
+    Note over W: issuer, audience, expiry,<br/>nonce and verified email checked
+    W->>DB: create or update APP_USER by Google account ID
+    W->>DB: drop the old session, store the new token hash
+    W-->>B: redirect back into the app with an HttpOnly session cookie
+```
+
+SafePlate never sees a password. The first sign-in creates the account, accounts are keyed by Google's stable account
+ID rather than the email address, and the database stores only a hash of the session token.
+
+### A Nearby search, with the map fallback
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Diner
+    participant App as Web app
+    participant W as Worker
+    participant DB as D1
+    participant GM as Google Maps
+    participant OSM as OpenStreetMap
+    U->>App: opens Nearby and picks a radius
+    App->>W: GET establishments/nearby with a point and radius
+    Note over W: headers, kill flag, rate limit,<br/>zod checks the query
+    alt catalog already in memory
+        Note over W: reuse the cached catalog
+    else first request in a while
+        W->>DB: load the active-place catalog
+    end
+    Note over W: bounding box, then great-circle<br/>distance, nearest first
+    W->>DB: read the matching cards in one query
+    W-->>App: places with distances
+    alt Maps key set and accepted
+        App->>GM: load the map once per visit
+        GM-->>App: Google map with pins and radius ring
+    else no key, key refused or script blocked
+        App->>OSM: Leaflet loads map tiles
+        OSM-->>App: OpenStreetMap with the same pins and ring
+    end
+    App-->>U: map and an equivalent list, nearest first
+```
+
+The point is used for that one request. It is never stored, cached or logged, in the browser or on the server.
+
+## Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Hosting | Cloudflare Workers, Paid plan | One deployable unit and no server to run; static files cost nothing. The Free plan's CPU and daily write limits could not hold the catalog build or the data import, which I measured. |
+| API | Hono on TypeScript | Runs inside the Worker, with every route registered straight from the shared contract. |
+| Database | Cloudflare D1 (SQLite, `STRICT` tables) | The course schema carried over almost table for table, with foreign keys, checks and the alert trigger still in SQL. |
+| Data access | Plain SQL with bound parameters, no ORM | Kept from the course: every statement is visible and reviewable. |
+| Contract | zod schemas in a shared npm workspace package | One definition validates requests and responses on the server and types the client. |
+| Frontend | React 19, Vite, React Router, TanStack Query | Lazy-loaded screens, cached server state, real loading and error states. |
+| Styling | Tailwind with CSS-variable design tokens | Light and dark themes switch at runtime. |
+| Motion | GSAP for timelines, Motion for small UI interactions | Never both on one element, and both respect reduced-motion settings. |
+| Maps | Google Maps JavaScript API, with Leaflet and OpenStreetMap as fallback | Google's map when the key works, a free map when it doesn't. |
+| Sign-in | Google OpenID Connect, code flow with PKCE | No passwords stored anywhere. |
+| ETL | Python with pandas | Cleans the City files and rebuilds inspections from violation rows. |
+| Build and refresh | TypeScript scripts on Node's built-in SQLite, plus Wrangler | The same derive and snapshot code as the Worker, run once per data load. |
+| Tests | Vitest on a local D1, Playwright with axe-core | API and security tests, and browser and accessibility tests at desktop and phone sizes. |
+| Automation | GitHub Actions | A monthly issue reminds me to refresh the City data. |
+
+## Key decisions
+
+| Decision | Why | Tradeoff |
+|---|---|---|
+| One Cloudflare Worker serves the app and the API, on D1 | No server to run, near-zero cost at low traffic, and SQLite kept the course schema | Platform limits shape the design: rows read are billed and CPU per request is capped |
+| Store derived values once per data load instead of computing them on every read | D1 bills by rows read. Stored per-place values turn thousands of rows into one | Every load or refresh has to re-derive, and the admin tool re-derives the one place it touches |
+| Google sign-in only | No passwords to store, leak or reset | People without a Google account can browse but cannot follow or review |
+| Server-side sessions with hashed tokens | Revocable on sign-out and account deletion; a leaked database can't be replayed | One indexed lookup per signed-in request |
+| Alerts come from a database trigger | Any path that inserts a failing inspection alerts followers, whether a refresh or the admin tool | Loading history has to switch the trigger off first |
+| My own spend guard | Cloudflare's Paid plan has no hard spending cap, only email alerts | When it trips, the whole site goes offline until I restore it |
+| Google Maps with an OpenStreetMap fallback | A better base map when the key works, and a working page when it doesn't | Each new Google map is a billed load, so the app keeps one map per visit |
+| Manual City download, scripted refresh | The portal's robots.txt and bot challenge rule out polling, and I don't work around them | Someone has to download two files each month |
+
+The full reasoning, with options considered and consequences, is in [docs/decisions.md](docs/decisions.md).
+
+## Security, privacy and cost controls
+
+### Sign-in, sessions and requests
+
+- Google OpenID Connect with PKCE. The state, nonce and verifier travel in a short-lived, signed, HttpOnly cookie,
+  so nothing is stored server-side before sign-in. The ID token's issuer, audience, expiry, nonce and verified-email
+  claims are checked before an account is created or updated.
+- Sessions live on the server. The browser holds a random token in an HttpOnly, SameSite cookie with the `__Host-`
+  prefix over HTTPS, and the database keeps only its SHA-256 hash. Every sign-in issues a new session, and sessions
+  end after an idle limit and an absolute limit.
+- Every state-changing request must come from the app's own origin and carry a CSRF token bound to the session.
+  Rows that belong to a user are always read and written together with the session's user ID.
+- The admin role comes only from a server-side allowlist and is re-applied at every sign-in.
+- Every request and response is checked against its zod schema. SQL uses bound parameters only, and sort orders and
+  filters are fixed enums. User text is rendered as plain text.
+- Pages and the API send a strict Content Security Policy, HSTS and anti-framing headers. The app and API share one
+  origin, so there is no CORS.
+
+### Privacy
+
+- Your location is used for one request and never stored or logged. Logs never contain cookies, tokens, request
+  bodies or query strings.
+- From the City's owner fields, only business entities are kept. Personal names are never loaded.
+- Photos in the app are licensed stock images of dishes, never a restaurant's own photos or logos, so nothing shown
+  next to a failed inspection reads as a brand's statement.
+
+### Cost
+
+- Per-IP rate limits on the API and on sign-in, and per-user limits on writes, using Cloudflare's rate-limiting
+  binding.
+- A per-request CPU cap set far below the platform default, and sampled logs.
+- Cheap reads by design: stored per-place values, JSON snapshots and the in-memory catalog. Data-wide answers are
+  cached inside each Worker instance, and public GET responses can be reused by the browser for a short time. Edge
+  caching for public data is planned with the custom domain.
+- A spend guard. A scheduled job reads the billing cycle's usage from Cloudflare's analytics API and prices anything
+  above the plan's included amounts. At a budget I set, it raises a kill flag so the API answers 503, and it turns
+  off the Worker's public route.
+- The Google Maps browser key is restricted to the site's address and to the Maps JavaScript API, with a daily quota
+  cap in Google Cloud. The map loads only on Nearby and is reused for the whole visit.
+
+## Testing and quality
+
+The Worker suite runs on Vitest against a throwaway local D1 through Wrangler. I counted 36 test blocks across its
+three files. They cover the API and security (sessions, CSRF, one user trying to reach another user's data, a Google
+callback with a wrong state, cookie, nonce, audience, issuer or expiry or an unverified email, hostile search text,
+the rate limit and the kill flag), the spend guard's math and trip, and the data refresh. Some blocks loop over
+several hostile inputs.
+
+The browser suite runs on Playwright against the app's built-in sample data at desktop and phone sizes, with axe-core
+accessibility checks and a gate of zero violations. I counted 112 test blocks in its 10 spec files, and several of
+them expand per route or per theme. A separate check covers color contrast for every palette in light and dark.
+
+An end-to-end script visits every screen against the real City data on a local stack, then signs in, follows a
+place, posts a review and deletes the account, cleaning up after itself.
+
+When I moved from MySQL to D1 I measured parity with the course version. Risk scores, latest results and counts had
+zero differences, and 113 of 119 compared API responses were identical. The rest differ for documented reasons, such
+as a fixed order for ties and better ranking for names with apostrophes.
+
+TypeScript checks all three workspace packages, and a response that drifts from the shared contract fails type
+checking. Dependencies are audited before each batch of work, and a script regenerates the third-party license list
+from the lockfile.
+
+## Status and roadmap
+
+| Area | Status |
+|---|---|
+| Course version: MySQL with views, stored procedures and triggers, Fastify API, password sign-in | Done and graded; frozen at a git tag |
+| Move to Cloudflare Workers and D1, Google sign-in, Google Maps with fallback, cost guards | Built and tested on main |
+| City data refresh that keeps user data, with a monthly reminder | Built and tested on main |
+| Production setup and first deploy | In progress |
+| Custom domain, edge caching for public data, firewall rules | Planned |
+| Installable PWA with an offline app shell | Planned |
+| Alert preference settings and a personal data download | Planned |
+| Landing page and performance pass | Planned |
+
+## Why the code is private
+
+SafePlate began as a course project, and I am now taking it to real users as a product. While it is pre-launch I am
+keeping the source private. That protects the work, and it keeps integration and security details out of public view.
+
+This repository shows how SafePlate is designed and built: the architecture, the data model, the main flows and the
+decisions behind them. If you would like to see the code, I am happy to do a walkthrough or a screen-share. You can
+reach me through my GitHub profile, [github.com/rafay-malik24](https://github.com/rafay-malik24).
+
+---
+
+© 2026 Rafay Malik. All rights reserved. This repository contains documentation only.
+Data: City of Boston, Analyze Boston. Maps: Google Maps, or © OpenStreetMap contributors.

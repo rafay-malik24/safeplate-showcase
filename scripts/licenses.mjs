@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// Generates docs/THIRD_PARTY_LICENSES.md from package-lock.json (lockfile v3 records each
+// package's license). Flags anything outside the approved list (4.10). Usage: npm run licenses
+import { readFileSync, writeFileSync } from "node:fs";
+
+const APPROVED = /^(MIT|ISC|BSD-2-Clause|BSD-3-Clause|0BSD|Apache-2\.0|OFL-1\.1|BlueOak-1\.0\.0|CC0-1\.0|Unlicense|Python-2\.0|CC-BY-4\.0)$/;
+const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url)));
+const rows = [];
+for (const [path, meta] of Object.entries(lock.packages ?? {})) {
+  if (!path.includes("node_modules/") || meta.link) continue;
+  const name = path.slice(path.lastIndexOf("node_modules/") + 13);
+  const license = typeof meta.license === "string" ? meta.license : meta.license?.type ?? "UNKNOWN";
+  rows.push({ name, version: meta.version, license, dev: !!meta.dev });
+}
+const uniq = [...new Map(rows.map((r) => [`${r.name}@${r.version}`, r])).values()].sort((a, b) => a.name.localeCompare(b.name));
+// SPDX expressions like "(MIT OR Apache-2.0)" pass if any alternative is approved; AND needs all.
+const ok = (l) => {
+  const s = l.replace(/[()]/g, "");
+  return s.includes(" AND ") ? s.split(" AND ").every((x) => APPROVED.test(x.trim())) : s.split(" OR ").some((x) => APPROVED.test(x.trim()));
+};
+// MPL-2.0 is accepted only for build/test tooling that never ships in the app bundle
+// (axe-core via @axe-core/playwright, lightningcss via Tailwind). Logged in DECISIONS.md.
+const devOnlyMpl = uniq.filter((r) => !ok(r.license) && r.dev && r.license === "MPL-2.0");
+// Approved exceptions (ADR-012): GSAP and its React hook under GSAP's Standard "No Charge" License.
+const EXCEPTIONS = { gsap: "GSAP Standard \"No Charge\" License (https://gsap.com/standard-license), ADR-012", "@gsap/react": "GSAP Standard \"No Charge\" License (https://gsap.com/standard-license), ADR-012" };
+const excepted = uniq.filter((r) => !ok(r.license) && EXCEPTIONS[r.name]);
+const flagged = uniq.filter((r) => !ok(r.license) && !devOnlyMpl.includes(r) && !excepted.includes(r));
+// Fonts (ADR-013, DDR-012). Licenses read from each font's actual license file (research/fonts/REPORT.md).
+const FONTS = [
+  ["Newsreader", "Production Type", "OFL-1.1", "github.com/productiontype/Newsreader", "@fontsource-variable/newsreader"],
+  ["Radio Canada", "Charles Daoud, Coppers and Brasses (CBC/Radio-Canada)", "OFL-1.1", "github.com/cbcrc/radiocanadafonts", "@fontsource-variable/radio-canada"],
+  ["Commit Mono", "Eigil Nikolajsen", "OFL-1.1", "github.com/eigilnikolajsen/commit-mono", "@fontsource/commit-mono"],
+  ["Big Shoulders", "Patric King (XO Type)", "OFL-1.1", "github.com/xotypeco/big_shoulders", "@fontsource-variable/big-shoulders"],
+  ["Public Sans", "USWDS / GSA", "OFL-1.1 + CC0", "github.com/uswds/public-sans", "@fontsource-variable/public-sans"],
+  ["Atkinson Hyperlegible Mono", "Braille Institute, Applied Design Works", "OFL-1.1", "github.com/googlefonts/atkinson-hyperlegible-next-mono", "@fontsource-variable/atkinson-hyperlegible-mono"],
+  ["Science Gothic", "Thomas Phinney, Vassil Kateliev, Brandon Buerkle", "OFL-1.1", "github.com/googlefonts/science-gothic", "@fontsource-variable/science-gothic"],
+  ["Schibsted Grotesk", "Bakken & Bæck, Henrik Kongsvoll", "OFL-1.1", "github.com/schibsted/schibsted-grotesk", "@fontsource-variable/schibsted-grotesk"],
+  ["Martian Mono", "Roman Shamin, Evil Martians", "OFL-1.1", "github.com/evilmartians/mono", "@fontsource-variable/martian-mono"],
+  ["Fragment Mono", "Wei Huang, URW", "OFL-1.1", "github.com/weiweihuanghuang/fragment-mono", "@fontsource/fragment-mono"],
+  ["Sprat", "Ethan Nakache / Collletttivo", "OFL-1.1", "github.com/collletttivo/sprat @bdf9c50", "self-hosted frontend/public/fonts/sprat/ (with OFL.txt)"],
+  ["Host Grotesk", "Element Type", "OFL-1.1", "github.com/Element-Type/HostGrotesk", "@fontsource-variable/host-grotesk"],
+  ["Commissioner", "Kostas Bartsokas", "OFL-1.1", "github.com/kosbarts/Commissioner", "@fontsource-variable/commissioner"],
+  ["Literata", "TypeTogether", "OFL-1.1", "github.com/googlefonts/literata", "@fontsource-variable/literata"],
+  ["Zodiak", "Jérémie Hornus, Théo Guillard et al. / Indian Type Foundry", "ITF FFL 2.0 (approved exception, ADR-013)", "fontshare.com/fonts/zodiak", "Fontshare CSS API; files never committed"],
+  ["Switzer", "Jérémie Hornus / Indian Type Foundry", "ITF FFL 2.0 (approved exception, ADR-013)", "fontshare.com/fonts/switzer", "Fontshare CSS API; files never committed"],
+  ["Geist (lab chrome only)", "Vercel", "OFL-1.1", "github.com/vercel/geist-font", "@fontsource-variable/geist"],
+];
+const byLicense = {};
+for (const r of uniq) byLicense[r.license] = (byLicense[r.license] ?? 0) + 1;
+
+const table = (list) => ["| Package | Version | License | Scope |", "|---|---|---|---|", ...list.map((r) => `| ${r.name} | ${r.version} | ${r.license} | ${r.dev ? "dev" : "runtime"} |`)].join("\n");
+const md = `# Third-party licenses
+
+Generated by \`npm run licenses\` from package-lock.json on ${new Date().toISOString().slice(0, 10)}. Do not edit by hand.
+Approved (4.10): MIT, ISC, BSD, Apache-2.0 for packages (+ GSAP exception, ADR-012); SIL OFL 1.1 for fonts (+ Fontshare exception, ADR-013). Also accepted as
+permissive-equivalent: 0BSD, BlueOak-1.0.0, CC0-1.0, Unlicense, Python-2.0, CC-BY-4.0 (data files only).
+Research-only tools in research/ (e.g. webappalyzer-js, GPL) are not project dependencies and are not listed.
+
+## Summary
+${Object.entries(byLicense).sort((a, b) => b[1] - a[1]).map(([l, n]) => `- ${l}: ${n}`).join("\n")}
+
+## Build/test-only exceptions (not shipped)
+${devOnlyMpl.length ? table(devOnlyMpl) : "None."}
+
+## Approved exceptions
+${excepted.length ? ["| Package | Version | License | Scope |", "|---|---|---|---|", ...excepted.map((r) => `| ${r.name} | ${r.version} | ${EXCEPTIONS[r.name]} | ${r.dev ? "dev" : "runtime"} |`)].join("\n") : "None."}
+
+## Needs review (outside the approved list)
+${flagged.length ? table(flagged) : "None."}
+
+## Fonts
+Approved: SIL OFL 1.1; ITF Free Font License 2.0 only when loaded from Fontshare (ADR-013).
+
+| Family | Designer / foundry | License | Source | Hosting |
+|---|---|---|---|---|
+${FONTS.map((f) => `| ${f.join(" | ")} |`).join("\n")}
+
+## Photography
+Unsplash License / Pexels License only; every image, its author, source URL and license is listed in
+docs/IMAGE_CREDITS.md (DDR-010).
+
+## Map data and tiles
+- Map tiles and data: © OpenStreetMap contributors, ODbL 1.0 (attribution shown on every map).
+- City data: City of Boston, Analyze Boston (license verified and logged in docs/DECISIONS.md).
+
+## All packages (${uniq.length})
+${table(uniq)}
+`;
+writeFileSync(new URL("../docs/THIRD_PARTY_LICENSES.md", import.meta.url), md);
+console.log(`${uniq.length} packages; ${flagged.length} need review${flagged.length ? ": " + flagged.map((r) => `${r.name} (${r.license})`).join(", ") : ""}`);

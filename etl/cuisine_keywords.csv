@@ -1,0 +1,39 @@
+pattern,cuisine,cuisine_group
+\b(starbucks|blank street|caffe nero|pavement coffee\w*|blue bottle|peet'?s|koko coffee|thinking cup|capital one cafe|bluestone lane|la colombe)\b,Café,bakery
+\bdunkin,Café,bakery
+\b(panera|au bon pain|flour bakery|tatte)\b,Bakery,bakery
+\b(mcdonald'?s|mcdonalds|burger king|wendy'?s|five guys|shake shack|wahlburgers|smashburger|b\. ?good|tasty burger)\b,Burgers,grill
+\b(kfc|kentucky fried|popeyes|raising cane'?s|dave'?s hot chicken|chick-fil-a|wingstop|bbq chicken)\b,Chicken,grill
+\b(subway|potbelly|jimmy john'?s|jersey mike'?s|firehouse subs|cosi|al'?s state street)\b,Sandwiches,sandwiches
+\b(sweetgreen|cava|dig inn|dig|playa bowls|just salad|chopt|honeygrow|mother juice|kwench)\b,Salads & bowls,salads
+\b(chipotle|taco bell|qdoba|felipe'?s|chilacates|boloco)\b,Mexican,mexican
+\b(domino'?s|dominos|papa john'?s|pizza hut|&pizza)\b,Pizza,pizza
+\b(gong cha|kung fu tea|tiger sugar|chatime|presotea|tea do|sharetea|nayuki|coco fresh)\b,Bubble tea,bakery
+\b(ben ?& ?jerry'?s|j\.? ?p\.? licks|van leeuwen|cold stone|baskin|milk bar|fomu|toscanini'?s|pinkberry|emack)\b,Ice cream,dessert
+\b(halal guys|chicken (and|&) rice guys|saloniki)\b,Mediterranean,mediterranean
+\b(cvs|c v s|walgreens|7-?eleven|target|star market|stop ?& ?shop|whole foods|trader joe'?s|shaw'?s|price rite|dollar tree|dollar general|family dollar|gopuff|hudson|newslink|wegmans|h ?mart|costco|aldi)\b,Market,market
+\b(university|univ|college|campus|dining hall|residence hall|student cent(er|re)|school of|northeastern|harvard|emerson|suffolk|berklee|simmons|wentworth|massart|mass art|umass|emmanuel|wheelock|bunker hill|mcphs|n\.u\.)(?=\W|$),Campus dining,-
+\b(sushi|omakase|sashimi)\b,Sushi,seafood
+\b(seafood|oysters?|lobsters?|clams?|fish|crab|chowder|poke|shrimp|sea foods?)\b,Seafood,seafood
+\b(pho|ramen|noodles?|udon|soba|dumplings?|lamian|vietnamese)\b,Noodles,noodles
+\b(chinese|china|szechuan|sichuan|hunan|cantonese|dim sum|mandarin|peking|wok|shanghai|canton)\b,Chinese,asian
+\b(thai|thailand|bangkok|siam)\b,Thai,asian
+\b(japanese|japan|teriyaki|hibachi|bento|izakaya|yakitori|tokyo|kyoto|osaka|wagamama)\b,Japanese,asian
+\b(korean|korea|seoul|bibimbap|kimchi|bulgogi|bonchon)\b,Korean,asian
+\b(filipino|malaysian|indonesian|taiwanese|asian|hot ?pot|nepali)\b,Asian,asian
+\b(pizza|pizzeria|pizzas)\b,Pizza,pizza
+\b(taqueria|tacos?|burritos?|mexican|mexico|cantina|tortilleria|tex[- ]mex|rancho)\b,Mexican,mexican
+\b(indian|tandoor\w*|curry|masala|biryani|tikka|punjab\w*|bombay|delhi|himalayan|nepal\w*)\b,Indian,indian
+\b(italian|italia|trattoria|osteria|ristorante|pasta|pastaria|cucina|enoteca|nonna)\b,Italian,italian
+\b(greek|mediterranean|lebanese|turkish|falafel|shawarma|gyros?|kebabs?|kabobs?|halal|persian|moroccan|middle eastern|mezze|hummus|pita|syrian|afghan|israeli|armenian)\b,Mediterranean,mediterranean
+\b(caribbean|jamaican|jamaica|haitian|haiti|dominican|puerto ric\w*|cuban|cuba|brazilian|brazil|colombian|peruvian|peru|salvadoran|pupus\w*|latin\w*|venezuelan|empanadas?|arepas?|ecuador\w*|cape verde\w*|trinidad\w*|jerk|guatemalan|honduran|mofongo|pollo|chimi\w*)\b,Latin & Caribbean,latin
+\b(market|grocery|supermarkets?|bodega|convenience|mart|food store|variety|pharmacy)\b,Market,market
+\b(deli|delicatessen|sandwich(es)?|subs?|hoagies?|panini|banh mi|wraps?|grinders?)\b,Sandwiches,sandwiches
+\b(ice cream|gelato|gelateria|frozen yogurt|froyo|creamery|desserts?|sweets|chocolate\w*|candy|confection\w*|crepes?|crêpes?|waffles?|churros?|mochi)\b,Dessert,dessert
+\b(bakery|bakehouse|bake shop|patisserie|pastry|pastries|boulangerie|donuts?|doughnuts?|bagels?|cannoli|cupcakes?|croissants?|cookies?|bread)\b,Bakery,bakery
+\b(cafe|café|caffe|coffee|coffeehouse|espresso|tea house|tearoom|tea|bubble tea|boba|beanery)\b,Café,bakery
+\b(juice|smoothies?|acai|açaí|bowls?|salads?|greens)\b,Salads & bowls,salads
+\b(diner|breakfast|brunch|pancakes?|luncheonette)\b,Diner,grill
+\bburgers?\b,Burgers,grill
+\b(grill|grille|bbq|b\.b\.q\.?|barbecue|smokehouse|steak\w*|chophouse|chicken|wings|hot dogs?|dogs|poutine\w*)\b,Grill,grill
+\b(bar|pub|tavern|brewery|brewing|brewers|taproom|tap room|saloon|lounge|beer garden|biergarten|cocktails?|speakeasy|alehouse|gastropub|wine)\b,Bar & pub,bar

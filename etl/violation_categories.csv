@@ -1,0 +1,20 @@
+pattern,category,why
+^installed and maintained$,facility,plumbing code 29-5-201/02.11
+^location\s+accessible$,hygiene,handwashing sinks accessible
+^number\s+convenient$,hygiene,handwashing sinks number and placement
+consumer advis|undercooked|raw undercooked,documentation,menu advisory about raw or undercooked food
+when to wash|where to wash|\bgloves\b|infections?|personnel,hygiene,handwashing timing; gloves; sick staff
+time as a public health control|times as a public health control|parasite destruction,temperature,time/temperature control
+grease trap|drain plugs?|kick plates|outdoor enclosure|public nuisance|living/sleeping|laundry|\bpressure\b|conveniently located,facility,
+food preparation|washing fruits|fruits and veg|frozen food|condiments|additives?|standards of identity|honestly presented|consumer self-service|preset tableware|standards-quality,storage,food handling
+wood use|can openers|shells use|pre-flushed|preclearing|drain ?boards|approved-materials|capacity-quantity,equipment,
+prohibitions|conditions of use|restriction-presence|other forms of information,documentation,
+vermin proof,facility,refuse containers
+pest|insect|rodent|vermin|\banimals?\b|\bbirds?\b|roach|\bmice\b,pests,
+\bhands?\b|handwash|hand drying|hand cleaner|\bhair\b|hygien|employee health|vomit|diarrh|tobacco|eating|drinking|dressing room|lockers|personal cleanliness|fingernail|jewelry|outer clothing,hygiene,
+warewash|wash rinse|dishwash|three compartment|sanitiz|test kit,equipment,dishwashing and sanitizer
+temperature|cold holding|hot holding|cooling|thaw|reheat|cook|thermometer|phf|date marking|heating,temperature,
+floor|wall|ceiling|premises|lighting|light bulb|fixture|ventilat|plumbing|toilet|water|sewage|refuse|receptacle|garbage|outside|outer opening|indoor area|backflow|cross connection|back siphonage|vented|\bmop|service sink|litter|structure|construction|maintenance tools|system maintained,facility,
+\bpic\b|person in charge|person-in-charge|certif|permit|demonstration|knowledge|procedure|haccp|variance|compliance|food law|allergen|posting|choking|food handeling|food handling instructions|labeling of ingredients|assignment|reporting|records?\b,documentation,
+food protection|storage|stored|storing|container|label|separation|segregat|contamination|toxic|approved source|spoilage|unsafe|adulterated|shell ?stock|distressed|\bice\b|common name|single service|single-service|medicine|first ?aid|wrapped|packag|discarding|returned food|re-service,storage,
+equipment|utensil|surface|cutting|\bsinks?\b|linen|cloth|sponge|wiping|clean|design|repair|good repair,equipment,

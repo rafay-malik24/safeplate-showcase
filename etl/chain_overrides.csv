@@ -1,0 +1,30 @@
+pattern,chain_name
+^DUNKIN( DONUTS)?$,Dunkin'
+^STARBUCKS( COFFEE)?$,Starbucks
+^C ?V ?S( PHARMACY)?$,CVS Pharmacy
+^DOMINOS( PIZZA)?$,Domino's Pizza
+^CHICKEN (AND|&) RICE GUYS$,Chicken & Rice Guys
+^LEGAL SEA ?FOODS$,Legal Sea Foods
+^(SUPER )?STOP & SHOP( SUPERMARKET)?$,Stop & Shop
+^BLANK STREET( COFFEE)?$,Blank Street Coffee
+^SHAWS( SUPERMARKETS?)?$,Shaw's
+^MCDONALDS$,McDonald's
+^BEN & JERRYS$,Ben & Jerry's
+^TRADER JOES$,Trader Joe's
+^HALAL GUYS$,The Halal Guys
+^TARGET( STORE)?( T)?$,Target
+^CISCO BREWERS( \w+)? TRAILER$,Cisco Brewers
+^TATTE BAKERY & CAFE$,Tatte Bakery & Cafe
+^STAND .*,-
+^.* STAND$,-
+^CAFE$,-
+^CONTE$,-
+^ALUMNI$,-
+^TD GARDEN.*,-
+^WALTER BROWN ARENA.*,-
+^LEVY PREMIUM FOOD COURT$,-
+^TALL SHIP RESTAURANT( TRAILER)?$,-
+^LEADER BANK PAVILION.*,-
+^NEWSLINK SPACE$,-
+^ESSENTIAL GROUND OPERATIONS$,-
+^VERILY CAFE.*,-

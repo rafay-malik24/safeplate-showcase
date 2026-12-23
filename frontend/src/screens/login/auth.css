@@ -1,0 +1,73 @@
+/* Sign in / Create account (design-lab/ui/account.js signed-out state), shared by /account, /login, /register.
+   Fields are the kit's TextField (.uk-field …); this file ports the lab's page, panel, tabs, error summary,
+   password rule and "Why have an account?" panel. */
+@layer components {
+  .ac-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-top: 4px; }
+  .uk-app.is-mobile .ac-head { padding-top: 12px; }
+  .ac-head__t { display: grid; gap: 4px; min-width: 0; }
+  .ac-title { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .ac-title:focus { outline: none; }
+  .ac-sub { margin: 0; max-width: 60ch; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+
+  .ac-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--ui-r-pill); background: var(--ui-surface-2); }
+  .ac-seg button { min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--ui-r-pill); background: none; color: var(--ui-text); font-size: var(--ui-fs-sm); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--ui-dur-ui), box-shadow var(--ui-dur-ui); }
+  .ac-seg button[aria-pressed="true"], .ac-seg button[aria-selected="true"] { background: var(--ui-surface); box-shadow: var(--ui-shadow-1); font-weight: 700; }
+  html[data-theme="dark"] .ac-seg button[aria-pressed="true"], html[data-theme="dark"] .ac-seg button[aria-selected="true"] { background: var(--ui-inverse); color: var(--ui-on-inverse); box-shadow: none; }
+  .ac-seg button:focus-visible { outline-offset: -3px; }
+
+  .ac-auth { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 24px; }
+  .uk-app.is-mobile .ac-auth { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 16px; }
+  .ac-panel { padding: 24px 32px 32px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-lg); background: var(--ui-surface); }
+  .uk-app.is-mobile .ac-panel { padding: 16px 16px 20px; }
+  .ac-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .ac-tabs button { min-height: 44px; }
+  .ac-tabpanel:focus { outline: none; }
+  .ac-tabpanel:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 6px; border-radius: var(--ui-r-sm); }
+  .ac-formhead { margin-top: 20px; }
+  .ac-panel > .ac-formhead:first-child, .ac-panel > div > .ac-formhead:first-child { margin-top: 4px; }
+  .ac-formhead h2, .ac-formhead h3 { font-size: var(--ui-fs-xl); line-height: var(--ui-lh-xl); }
+  .ac-formhead p { margin: 2px 0 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ac-form { display: grid; gap: 18px; margin-top: 20px; }
+  /* long sign-in labels wrap inside the button at 320 px instead of pushing the page sideways */
+  .ac-form .uk-btn { white-space: normal; height: auto; min-height: 48px; padding-block: 12px; line-height: 1.25; text-align: center; }
+  .ac-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .ac-rule.is-met { color: var(--ui-text); }
+  .ac-rule__n { font-variant-numeric: tabular-nums; }
+  .ac-legal { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .ac-legal a { color: var(--ui-text); font-weight: 600; text-underline-offset: 2px; }
+  .ac-switch { margin: 16px 0 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); text-align: center; }
+  .ac-switch button, .ac-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--ui-r-sm); background: none; color: var(--ui-text); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ac-switch button:hover, .ac-switch a:hover { background: var(--ui-tint); }
+  .ac-summary { display: grid; gap: 6px; margin-top: 20px; padding: 14px 16px 14px 18px; border-radius: var(--ui-r-md); background: var(--ui-surface-2); box-shadow: inset 4px 0 0 var(--ui-fail); }
+  .ac-summary:focus { outline: none; }
+  .ac-summary:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+  .ac-summary h2, .ac-summary h3, .ac-summary h4 { display: flex; align-items: center; gap: 8px; font-size: var(--ui-fs-md); line-height: 22px; }
+  .ac-summary p { margin: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ac-summary ul { margin: 0; padding: 0 0 0 28px; display: grid; gap: 2px; }
+  .ac-summary a { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--ui-fs-sm); font-weight: 600; text-underline-offset: 3px; }
+  .ac-err__ic { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ui-fail-bg); color: var(--ui-fail-fg); }
+  .ac-demo { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding: 10px 12px; border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-r-md); color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .ac-demo .uk-icon { color: var(--ui-text); margin-top: 1px; }
+  .ac-demo b { color: var(--ui-text); font-weight: 600; }
+
+  .ac-why { padding: 32px; border-radius: var(--ui-r-lg); background: var(--ui-primary-ground); color: var(--ui-on-primary-ground); }
+  .uk-app.is-mobile .ac-why { padding: 20px; }
+  .ac-why h2 { font-size: var(--ui-fs-xl); line-height: var(--ui-lh-xl); }
+  .ac-why__lead { margin: 6px 0 0; max-width: 48ch; font-size: var(--ui-fs-md); line-height: var(--ui-lh-md); }
+  .ac-benefits { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; }
+  .ac-benefits li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 12px 16px; border-radius: var(--ui-r-md); background: var(--ui-surface); color: var(--ui-text); }
+  .ac-benefits b { font-size: var(--ui-fs-md); line-height: 22px; }
+  .ac-benefits small { color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ac-ic { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ui-surface-2); color: var(--ui-text); }
+  .ac-open { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); font-weight: 600; }
+  .ac-privacy { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 0; padding: 14px 16px; border-radius: var(--ui-r-md); border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-text); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ac-privacy b { display: block; font-size: var(--ui-fs-sm); }
+  .ac-privacy span { color: var(--ui-muted); }
+  .ac-privacy a { color: var(--ui-text); font-weight: 600; }
+  .ac-already { display: grid; gap: 12px; justify-items: start; }
+  .ac-already p { margin: 0; }
+  .ac-already__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 768px) and (max-width: 1099.98px) {
+    .ac-auth { grid-template-columns: minmax(0, 1fr); }
+  }
+}

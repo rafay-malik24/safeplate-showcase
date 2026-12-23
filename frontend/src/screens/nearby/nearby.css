@@ -1,0 +1,169 @@
+/* Nearby: F1a "Nearby map + photo list" (src/fx/features/F1a) re-skinned from D1 to the A1 --ui-* tokens, in the
+   app shell of design-lab/ui/nearby.js. Desktop: photo list beside a sticky map. Phone: the map with the list as
+   a bottom sheet over it, F1a's store sheet per place. Card hover timing is F1a's (Grab&Go authored):
+   1000 ms cubic-bezier(0.075, 0.82, 0.165, 1) on transforms, 200 ms linear on the reveal line. */
+@layer components {
+  .nb { --nb-hover: cubic-bezier(0.075, 0.82, 0.165, 1); position: relative; }
+  .nb-label { margin: 0; font-family: var(--ui-font-mono); font-size: var(--ui-fs-xs); line-height: var(--ui-lh-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+  .nb-ink { color: var(--ui-text); }
+
+  /* ---------- header: title, where, radius, filters, count (nearby.js .nb-phead) */
+  .nb-head { display: grid; gap: var(--ui-s3); min-width: 0; }
+  .nb-titlerow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-s2) var(--ui-s3); }
+  .nb-title { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .nb-where { display: flex; align-items: flex-start; gap: var(--ui-s2); margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .nb-where .uk-icon { margin-top: 1px; color: var(--ui-text); }
+  .nb-where b { color: var(--ui-text); font-weight: 600; }
+  .nb-geo { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); }
+  .nb-ctrl { display: flex; align-items: center; gap: var(--ui-s3); flex-wrap: wrap; }
+  .nb-ctrl__k { font-size: var(--ui-fs-sm); font-weight: 600; }
+  .nb-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ui-surface-2); }
+  .nb-seg button { position: relative; min-width: 56px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ui-text); font: 600 14px/1 var(--ui-font); cursor: pointer; transition: background-color var(--ui-dur-ui), color var(--ui-dur-ui); }
+  .nb-seg button::after { content: ""; position: absolute; inset: -3px 0; }
+  .nb-seg button[aria-pressed="true"] { background: var(--ui-inverse); color: var(--ui-on-inverse); }
+  .nb-head .uk-chiprow { padding-bottom: 2px; }
+  .nb-count { display: flex; justify-content: space-between; gap: var(--ui-s2); margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .nb-count b { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+
+  /* ---------- F1a photo cards */
+  .nb-list { margin-top: var(--ui-s4); }
+  .nb-list .uk-credit { margin-top: var(--ui-s8); }
+  .nb-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ui-s4); grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); }
+  .nb-card--wide { grid-column: 1 / -1; }
+  .nb-c {
+    position: relative; display: block; width: 100%; aspect-ratio: 227 / 196; overflow: hidden; padding: 0; border: 0;
+    border-radius: clamp(12px, 1.4vw, 20px); background: var(--ui-surface-2); color: var(--ui-text); font: inherit; text-align: left; cursor: pointer;
+  }
+  .nb-card--wide .nb-c { aspect-ratio: 470 / 236; }
+  .nb--phone .nb-c { aspect-ratio: 354 / 196; }
+  .nb-c:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+  .nb-c[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-text); }
+  .nb-c__zoom { position: absolute; inset: 0; display: block; }
+  .nb-c__fade { position: absolute; inset: auto 0 0 0; height: 72%; background: linear-gradient(to top, var(--ui-bg) 25%, color-mix(in srgb, var(--ui-bg) 85%, transparent) 50%, transparent); }
+  .nb-c__status { position: absolute; left: 12px; top: 12px; }
+  .nb-c__dist { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--ui-surface); font-family: var(--ui-font-mono); font-size: var(--ui-fs-xs); line-height: var(--ui-lh-xs); font-weight: 600; }
+  .nb-c__closest { text-transform: uppercase; letter-spacing: .08em; color: var(--ui-muted); }
+  .nb-c__text { position: absolute; left: 16px; right: 16px; bottom: 12px; display: block; }
+  .nb-c__lift { display: block; }
+  .nb-c__name { display: block; font-size: clamp(1.25rem, 1.55vw, 1.55rem); }
+  .nb-card--wide .nb-c__name { font-size: clamp(1.6rem, 2.4vw, 2.4rem); }
+  .nb--phone .nb-c__name { font-size: 1.5rem; }
+  .nb-c__meta { display: block; margin-top: 4px; font-family: var(--ui-font-mono); font-size: var(--ui-fs-xs); line-height: var(--ui-lh-xs); letter-spacing: .06em; text-transform: uppercase; }
+  .nb-c__reveal { position: absolute; left: 0; right: 0; bottom: 0; display: block; transform: translateY(.1rem); color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the reference's authored transition, verbatim timing */
+  .nb-c .nb-c__zoom, .nb-c .nb-c__lift { transition: transform 1000ms var(--nb-hover); }
+  .nb-c .nb-c__reveal { transition: opacity 200ms linear; }
+  @media (hover: hover) {
+    .nb-c:hover .nb-c__zoom { transform: scale(1.1); }
+    .nb-c:hover .nb-c__lift { transform: translateY(-23.4px); }
+    .nb-c:hover .nb-c__reveal { opacity: 1; }
+  }
+  .nb-c:focus-visible .nb-c__zoom, .nb-c[aria-pressed="true"] .nb-c__zoom { transform: scale(1.1); }
+  .nb-c:focus-visible .nb-c__lift, .nb-c[aria-pressed="true"] .nb-c__lift { transform: translateY(-23.4px); }
+  .nb-c:focus-visible .nb-c__reveal, .nb-c[aria-pressed="true"] .nb-c__reveal { opacity: 1; }
+  /* reduced motion: no zoom or lift; the violations line still appears on hover / focus */
+  .nb-rm .nb-c .nb-c__zoom, .nb-rm .nb-c .nb-c__lift { transform: none !important; transition: none; }
+  .nb-rm .nb-c .nb-c__reveal { position: static; transform: none; }
+
+  /* ---------- desktop: the list beside a sticky map */
+  .nb--desk { display: grid; grid-template-columns: minmax(0, min(max(38rem, 36%), 54%)) minmax(0, 1fr); min-height: 100%; }
+  .nb-side { min-width: 0; padding: var(--ui-s6) var(--ui-s8) var(--ui-s12); }
+  .nb-mapcol { position: relative; min-width: 0; border-left: 1px solid var(--ui-line); }
+  .nb-sticky { position: sticky; top: 0; height: calc(100dvh - var(--ui-top-h)); }
+
+  /* ---------- info card above the selected pin (desktop) */
+  .nb-info { position: absolute; bottom: 74px; left: 0; width: 18.5rem; transform: translateX(-50%); pointer-events: auto; }
+  .nb-info__card { overflow: hidden; border: 1px solid var(--ui-line-strong); border-radius: 18px; background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-2); }
+  .nb-info__media { position: relative; height: 9rem; overflow: hidden; background: var(--ui-surface-2); }
+  .nb-info__photo { position: absolute; inset: 0; }
+  .nb-info__fade { position: absolute; inset: auto 0 0 0; height: 75%; background: linear-gradient(to top, var(--ui-surface) 15%, color-mix(in srgb, var(--ui-surface) 80%, transparent) 45%, transparent); }
+  .nb-info__title { position: absolute; left: 16px; right: 16px; bottom: 10px; padding-right: 40px; font-size: 1.5rem; line-height: 1.1; }
+  .nb-info__close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ui-surface); color: var(--ui-text); cursor: pointer; }
+  .nb-info__body { display: grid; justify-items: start; gap: var(--ui-s3); padding: var(--ui-s3) var(--ui-s4) var(--ui-s4); }
+  .nb-info__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; width: 100%; margin: 0; font-size: var(--ui-fs-sm); }
+  .nb-info__dl dd { margin: 2px 0 0; font-weight: 600; }
+  .nb-info__v { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); }
+  .nb-info__open { display: flex; align-items: center; gap: var(--ui-s3); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ui-text); font: 600 var(--ui-fs-md) / 1.2 var(--ui-font); text-align: left; cursor: pointer; }
+  .nb-info__open:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .nb-open__arrow { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ui-primary); color: var(--ui-on-primary); }
+  .nb-info__tip { position: absolute; bottom: -7px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); border-right: 1px solid var(--ui-line-strong); border-bottom: 1px solid var(--ui-line-strong); background: var(--ui-surface); }
+
+  /* ---------- phone: the map, the list as a sheet over it */
+  .nb-mhead { padding: 0 var(--ui-gutter); }
+  .nb-mmap { position: sticky; top: 0; z-index: 0; height: clamp(300px, calc(100dvh - var(--ui-top-h) - var(--ui-tabs-h) - var(--ui-safe-bottom) - var(--ui-safe-top) - 290px), 560px); }
+  .nb-sheet {
+    position: relative; z-index: 2; margin-top: -24px;
+    min-height: calc(100dvh - var(--ui-tabs-h) - var(--ui-safe-bottom) - var(--ui-safe-top));
+    padding: var(--ui-s2) var(--ui-gutter) var(--ui-s12); border-radius: 24px 24px 0 0;
+    background: var(--ui-surface); box-shadow: 0 -8px 32px rgb(25 25 25 / .12);
+  }
+  .nb-sheet__handle { display: block; width: 40px; height: 5px; margin: 0 auto var(--ui-s3); border-radius: 3px; background: var(--ui-line-strong); }
+  .nb--phone .nb-title { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .nb--phone .nb-ctrl { gap: var(--ui-s2); }
+  .nb--phone .nb-cards { gap: var(--ui-s3); }
+  .nb--phone .nb-seg { background: var(--ui-bg); }
+  .nb-mappill {
+    position: fixed; z-index: 6; left: 50%; bottom: calc(var(--ui-tabs-h) + var(--ui-safe-bottom) + 16px); transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: var(--ui-s2); min-height: 44px; padding: 0 var(--ui-s5) 0 var(--ui-s4); border: 0; border-radius: 999px;
+    background: var(--ui-inverse); color: var(--ui-on-inverse); font: 700 var(--ui-fs-sm) / 1 var(--ui-font); box-shadow: var(--ui-shadow-2); cursor: pointer;
+  }
+  @container (max-width: 359px) { .nb--phone .nb-ctrl__k { display: none; } .nb--phone .nb-seg button { min-width: 48px; padding: 0 10px; } }
+
+  /* ---------- F1a store sheet (phone; in a portal above the tab bar) */
+  .nb-sheetroot { position: fixed; inset: 0; z-index: 900; }
+  .nb-sheet__scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ui-bg) 80%, transparent); }
+  .nb-sheet__card { position: absolute; left: 18px; right: 18px; overflow: hidden; border: 1px solid var(--ui-line-strong); border-radius: 22px; background: var(--ui-surface); color: var(--ui-text); }
+  .nb-sheet__media { position: relative; overflow: hidden; background: var(--ui-surface-2); }
+  .nb-sheet__photo { position: absolute; inset: 0; }
+  .nb-sheet__fade { position: absolute; inset: auto 0 0 0; height: 75%; background: linear-gradient(to top, var(--ui-surface) 15%, color-mix(in srgb, var(--ui-surface) 80%, transparent) 45%, transparent); }
+  .nb-sheet__grab { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; height: 36px; padding-top: 10px; touch-action: none; }
+  .nb-sheet__grab span { width: 44px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ui-surface) 85%, transparent); }
+  .nb-sheet__head { position: absolute; left: 20px; right: 20px; bottom: 16px; }
+  .nb-sheet__title { margin-top: 4px; font-size: 2rem; line-height: 1.05; outline: none; }
+  .nb-sheet__title:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+  .nb-sheet__close { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ui-primary); color: var(--ui-on-primary); cursor: pointer; }
+  .nb-sheet__body { overflow-y: auto; overscroll-behavior: contain; padding: var(--ui-s4) var(--ui-s5) var(--ui-s6); }
+  .nb-sheet__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-s3); }
+  .nb-pillbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--ui-s4); border: 1px solid var(--ui-line-strong); border-radius: 999px; background: transparent; color: var(--ui-text); font: 600 var(--ui-fs-sm) / 1 var(--ui-font); cursor: pointer; }
+  .nb-pillbtn:hover { background: var(--ui-tint); }
+  .nb-sheet__dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-s4) var(--ui-s5); margin: var(--ui-s5) 0 0; }
+  .nb-sheet__dl dd { margin: 4px 0 0; }
+  .nb-sheet__risk { font-size: var(--ui-fs-lg); font-weight: 600; }
+  .nb-sheet__acts { display: grid; gap: var(--ui-s3); margin-top: var(--ui-s6); }
+  .nb-sheet__note { margin: var(--ui-s6) 0 0; max-width: 62ch; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+}
+
+/* ---------- the map (unlayered: Leaflet's own stylesheet is unlayered, so these must be too to win) */
+.nb-map { position: relative; isolation: isolate; overflow: hidden; background: var(--ui-surface-2); }
+.nb-map--fill { position: absolute; inset: 0; }
+.nb-map__canvas { position: absolute; inset: 0; }
+.nb-map__overlay { position: absolute; left: 0; top: 0; z-index: 650; pointer-events: none; }
+.nb-map .leaflet-container { background: var(--ui-surface-2); font-family: var(--ui-font); }
+.nb-map .leaflet-tile-pane { filter: grayscale(1) contrast(1.08); opacity: .62; }
+.nb-map[data-tiles="dark"] .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.92); opacity: .5; }
+.nb-map .leaflet-bar { border: 1px solid var(--ui-line-strong); box-shadow: var(--ui-shadow-1); }
+.nb-map .leaflet-bar a { background: var(--ui-surface); color: var(--ui-text); border-bottom-color: var(--ui-line); }
+.nb-map .leaflet-bar a:hover { background: var(--ui-surface-2); }
+.nb-map .leaflet-control-attribution { background: color-mix(in srgb, var(--ui-surface) 90%, transparent); color: var(--ui-text); }
+.nb-map .leaflet-control-attribution a { color: var(--ui-text); }
+.nb-map .leaflet-container :focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.nb-marker { background: transparent; border: 0; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; }
+.nb-pin { width: 36px; height: 48px; transform-origin: 50% 97%; transition: transform 1000ms cubic-bezier(0.075, 0.82, 0.165, 1); }
+.nb-pin-body { fill: var(--ui-text); }
+.nb-marker.is-hot .nb-pin { transform: scale(1.18); }
+.nb-marker.is-sel .nb-pin { transform: scale(1.34); }
+.nb-marker.is-sel .nb-pin-body { fill: var(--ui-primary); }
+.nb-rm .nb-pin { transition: none; }
+/* search radius ring + its distance tag (decorative; the header states the radius) */
+.nb-map .nb-ring { stroke: var(--ui-primary); stroke-width: 2.5px; stroke-opacity: 1; stroke-dasharray: 9 7; stroke-linecap: round; fill: var(--ui-primary); fill-opacity: .07; animation: nb-ring-in 400ms ease-out both; }
+.nb-ring-tag { overflow: visible; }
+.nb-ring-tag__t { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 3px 10px; border-radius: 999px; background: var(--ui-inverse); color: var(--ui-on-inverse); font: 600 var(--ui-fs-xs)/var(--ui-lh-xs) var(--ui-font-mono); white-space: nowrap; box-shadow: var(--ui-shadow-1); animation: nb-ring-in 400ms ease-out both; }
+@keyframes nb-ring-in { from { opacity: 0; } }
+.nb-rm .nb-ring, .nb-rm .nb-ring-tag__t { animation: none; }
+.nb-rm .nb-marker.is-hot .nb-pin { transform: none; }
+/* Google Maps (GooglePinMap): the kept map element, pins anchored at their tip, centred dot + ring tag */
+.nb-gmap { position: absolute; inset: 0; background: var(--ui-surface-2); }
+.nb-map--google :focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.nb-gm-pin { width: 36px; height: 48px; margin-bottom: -2px; cursor: pointer; pointer-events: auto; }
+.nb-gm-centre { position: relative; width: 0; height: 0; overflow: visible; }
+.nb-gm-centre.nb-you > svg { position: absolute; left: -15px; top: -15px; }

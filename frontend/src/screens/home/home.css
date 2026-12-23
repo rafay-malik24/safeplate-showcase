@@ -1,0 +1,85 @@
+/* Home (design-lab/ui/home-a.js CSS, .lab-icon → .uk-icon) + the kit's cuisine tiles (design-lab/ui/kit.css .uk-cat)
+   + the "Help me choose" entry card. */
+@layer components {
+  /* cuisine tiles: 64 px round photo + label */
+  .uk-cats { gap: var(--ui-s3); }
+  .uk-cat {
+    display: grid; justify-items: center; gap: 6px; width: 76px; padding: 2px 0 4px; border: 0; border-radius: var(--ui-r-md);
+    background: none; color: var(--ui-text); font-size: 13px; line-height: var(--ui-lh-xs); font-weight: 500; text-align: center; cursor: pointer;
+  }
+  .uk-cat__media { position: relative; }
+  .uk-cat__img { display: block; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--ui-surface-2); transition: box-shadow var(--ui-dur-ui); }
+  .uk-cat__img img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--ui-dur-ui) var(--ui-ease); }
+  .uk-cat:hover .uk-cat__img img { transform: scale(1.06); }
+  .uk-cat__check { position: absolute; right: -2px; bottom: -2px; display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-inverse); color: var(--ui-on-inverse); box-shadow: 0 0 0 2px var(--ui-bg); }
+  .uk-cat[aria-pressed="true"] .uk-cat__img { box-shadow: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-inverse); }
+  .uk-cat[aria-pressed="true"] .uk-cat__check { display: grid; }
+  .uk-cat[aria-pressed="true"] .uk-cat__label { font-weight: 700; }
+  .uk-cat__label { max-width: 76px; }
+
+  .ha-cats { margin-top: var(--ui-s4); }
+  /* one horizontal line at every width (Rafay); desktop: Back / Forward buttons over the row's ends, on a fade */
+  .ha-cats-wrap { position: relative; }
+  .ha-cats-wrap .ha-cats { scroll-padding-inline: 56px; }
+  .ha-cats__nav { position: absolute; top: 12px; z-index: 2; background: var(--ui-surface); box-shadow: var(--ui-shadow-1); }
+  .ha-cats__nav--back { left: 0; }
+  .ha-cats__nav--on { right: 0; }
+  /* desktop carousels run to the stage edge (cards scroll under the gutter, as on the phone), first card on the column */
+  .uk-app.is-desktop .ha-rows .uk-track { margin-inline: calc(-1 * var(--ui-gutter)); padding-inline: var(--ui-gutter); scroll-padding-inline: var(--ui-gutter); }
+  .ha-chips { margin-top: var(--ui-s1); }
+  .ha-alert { position: relative; display: flex; align-items: center; gap: var(--ui-s3); margin-top: var(--ui-s4); padding: var(--ui-s3) var(--ui-s4); border: 1px solid var(--ui-line); border-radius: var(--ui-r-lg); background: var(--ui-surface); text-decoration: none; color: var(--ui-text); }
+  .ha-alert:hover { border-color: var(--ui-line-strong); }
+  .ha-alert__icon { position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ui-surface-2); }
+  .ha-alert__icon i { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--ui-primary); box-shadow: 0 0 0 2px var(--ui-surface); }
+  .ha-alert__text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1 1 auto; min-width: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ha-alert__text b { font-weight: 700; }
+  .ha-alert .uk-status { font-size: 12.5px; }
+  .ha-alert__more { flex: none; color: var(--ui-muted); font-size: var(--ui-fs-xs); }
+  .ha-alert > .uk-icon { flex: none; color: var(--ui-muted); }
+  .uk-app.is-mobile .ha-alert__more { display: none; }
+  .ha-fs { margin: 0; padding: 0 0 var(--ui-s5); border: 0; min-width: 0; }
+  .ha-fs legend { padding: 0; margin-bottom: var(--ui-s2); font-weight: 700; font-size: var(--ui-fs-sm); }
+  .ha-imp { display: grid; gap: 0; }
+  .ha-count { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; min-height: 28px; margin: var(--ui-s1) 0 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); }
+  .ha-count .uk-link { min-height: 28px; }
+  .ha-count b { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+  .ha-all .uk-grid { margin-top: var(--ui-s1); }
+  .ha-more { display: flex; justify-content: center; margin-top: var(--ui-s6); }
+  .ha-city { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-s4); margin-top: var(--ui-section-gap); padding: var(--ui-s5); border-radius: var(--ui-r-lg); background: var(--ui-surface); border: 1px solid var(--ui-line); }
+  .ha-city p { margin: 0; }
+  .ha-city__k { font-size: var(--ui-fs-sm); color: var(--ui-muted); }
+  .ha-city__n { font-family: var(--ui-font-head); font-weight: 700; font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); font-variant-numeric: tabular-nums; font-variation-settings: var(--ui-display-variation); }
+  .ha-city__t { font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .uk-app.is-mobile .ha-city { grid-template-columns: 1fr; }
+  .uk-app.is-mobile .ha-city .uk-btn { justify-self: start; }
+
+  /* "Help me choose": a calm large-area card (primary ground, never an orange wall), a few plates from the area */
+  .ha-choose {
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-s5);
+    margin-top: var(--ui-s4); padding: var(--ui-s4) var(--ui-s5); border-radius: var(--ui-r-lg);
+    background: var(--ui-primary-ground); color: var(--ui-on-primary-ground);
+  }
+  .ha-choose__plates { display: flex; padding-left: 10px; }
+  .ha-choose__plate { position: relative; display: block; width: 56px; height: 56px; margin-left: -14px; border-radius: 50%; overflow: hidden; background: var(--ui-surface-2); box-shadow: 0 0 0 3px var(--ui-primary-ground); }
+  .ha-choose__plate:nth-child(2) { transform: translateY(-6px); }
+  .ha-choose__plate:nth-child(4) { transform: translateY(4px); }
+  .ha-choose__plate .uk-photo { position: absolute; inset: 0; }
+  .ha-choose__plate img { width: 100%; height: 100%; object-fit: cover; }
+  .ha-choose__title { font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); color: inherit; }
+  .ha-choose__body { margin: 2px 0 0; max-width: 62ch; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); color: inherit; }
+  .ha-choose__go { flex: none; }
+  .ha-choose :focus-visible { outline-color: var(--ui-on-primary-ground); }
+  .uk-app.is-mobile .ha-choose { grid-template-columns: minmax(0, 1fr) auto; gap: var(--ui-s3); padding: var(--ui-s4); }
+  .uk-app.is-mobile .ha-choose__plates { display: none; }
+  @container page (max-width: 759.98px) { .uk-app.is-desktop .ha-choose__plates { display: none; } .uk-app.is-desktop .ha-choose { grid-template-columns: minmax(0, 1fr) auto; } }
+  .uk-app.is-mobile .ha-choose__title { font-size: var(--ui-fs-md); line-height: var(--ui-lh-md); }
+  .uk-app.is-mobile .ha-choose__body { font-size: 13px; line-height: 18px; }
+  @container (max-width: 359px) { .uk-app.is-mobile .ha-choose { grid-template-columns: 1fr; } .uk-app.is-mobile .ha-choose__go { justify-self: start; } }
+
+  /* the rows start a section gap under the chips / banners */
+  .ha-rows { margin-top: var(--ui-section-gap); }
+  /* option D's slots on a 280 px tile: three slots across (the "+N more" link stays on the Restaurant page and rows) */
+  .ha-rows .uk-card--tile .uk-slots.has-more { grid-template-columns: repeat(var(--uk-slots, 3), minmax(0, 1fr)); }
+  .ha-rows .uk-card--tile .uk-slots__more { display: none; }
+  .ha-rows .uk-card--tile .uk-slot .uk-st { padding: 7px 6px 8px 7px; }
+}

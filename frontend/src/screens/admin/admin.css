@@ -1,0 +1,85 @@
+/* Admin: the alert-trigger demo, in the Account card language (ac-card heads, radio rows, rows). */
+@layer components {
+  .ad-head { display: grid; gap: 6px; padding-top: 4px; }
+  .uk-app.is-mobile .ad-head { padding-top: 4px; }
+  .ad-eyebrow { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; min-height: 28px; margin: 0 0 4px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--ui-surface-2); font-size: 13px; line-height: 18px; font-weight: 600; }
+  .ad-title { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .ad-title:focus { outline: none; }
+  .ad-lead { margin: 0; max-width: 64ch; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; margin-top: 24px; }
+  .uk-app.is-mobile .ad-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .ad-card { min-width: 0; padding: 20px 24px 24px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-lg); background: var(--ui-surface); }
+  .uk-app.is-mobile .ad-card { padding: 16px; }
+  .ad-step { display: grid; gap: 12px; }
+  .ad-step + .ad-step, .ad-step + form > .ad-step:first-child { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ui-line); }
+  .ad-step__h { display: flex; align-items: center; gap: 10px; font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); }
+  .ad-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ui-surface-2); font-size: var(--ui-fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ad-muted { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ad-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ad-place { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; width: 100%; min-height: 60px; padding: 8px 12px 8px 8px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-md); background: var(--ui-surface); color: var(--ui-text); text-align: left; cursor: pointer; transition: background-color var(--ui-dur-press), border-color var(--ui-dur-press); }
+  .ad-place:hover { background: var(--ui-tint); }
+  .ad-place[aria-pressed="true"] { border: 2px solid var(--ui-text); padding: 7px 11px 7px 7px; }
+  .ad-place__ph { position: relative; width: 44px; height: 44px; border-radius: var(--ui-r-sm); overflow: hidden; background: var(--ui-surface-2); }
+  .ad-place__t { display: grid; min-width: 0; }
+  .ad-place__t b { font-size: var(--ui-fs-md); line-height: 22px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ad-place__t small { color: var(--ui-muted); font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ad-place .uk-status { font-size: 12px; }
+  .ad-card .uk-status time { font-family: var(--ui-font); font-variant-numeric: tabular-nums; letter-spacing: 0; padding-left: .5em; }
+  .uk-app.is-mobile .ad-place { grid-template-columns: 44px minmax(0, 1fr); }
+  .uk-app.is-mobile .ad-place .uk-status { grid-column: 2; justify-self: start; }
+  .ad-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: var(--ui-r-md); background: var(--ui-bg); }
+  .ad-sel p { margin: 0; flex: 1 1 220px; min-width: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ad-sel b { font-size: var(--ui-fs-md); }
+  .ad-fs { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .ad-fs legend { padding: 0; }
+  .ad-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .uk-app.is-mobile .ad-results { grid-template-columns: minmax(0, 1fr); }
+  /* the City's wording can be long ("Failed, more time given to fix"): the sticker wraps instead of overflowing */
+  .ad-radio .uk-status { white-space: normal; border-radius: 14px; }
+  .ad-code { font-family: var(--ui-font-mono); font-size: 12px; }
+  .ad-radio { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-md); cursor: pointer; }
+  .ad-radio:hover { background: var(--ui-tint); }
+  .ad-radio:has(input:checked) { border: 2px solid var(--ui-text); padding: 9px 11px; }
+  .ad-radio:has(input:focus-visible) { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+  .ad-radio input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .ad-radio__t { display: grid; flex: 1 1 auto; min-width: 0; gap: 4px; }
+  .ad-radio__t small { color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .ad-radio__t .uk-status { justify-self: start; }
+  .ad-rdot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ui-line-strong); background: var(--ui-surface); }
+  .ad-radio:has(input:checked) .ad-rdot { border-color: var(--ui-inverse); background: radial-gradient(circle, var(--ui-inverse) 0 5px, var(--ui-surface) 5.5px); }
+  .ad-date { max-width: 260px; }
+  .ad-viols { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ad-viol { display: flex; align-items: flex-start; gap: 12px; min-height: 52px; padding: 10px 0; border-top: 1px solid var(--ui-line); cursor: pointer; }
+  .ad-viol input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ui-inverse); }
+  .ad-viol span { display: grid; min-width: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ad-viol small { color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .ad-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 10px; margin-left: -10px; border: 0; border-radius: var(--ui-r-pill); background: none; color: var(--ui-text); font-size: var(--ui-fs-sm); font-weight: 700; cursor: pointer; justify-self: start; }
+  .ad-toggle:hover { background: var(--ui-tint); }
+  .ad-toggle .uk-icon { transition: transform var(--ui-dur-ui) var(--ui-ease); }
+  .ad-toggle[aria-expanded="true"] .uk-icon { transform: rotate(180deg); }
+  .ad-submit { display: grid; gap: 12px; margin-top: 20px; }
+  .ad-done { display: grid; gap: 12px; }
+  .ad-done > .uk-status { justify-self: start; }
+  .ad-done:focus { outline: none; }
+  .ad-done:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 4px; border-radius: var(--ui-r-md); }
+  .ad-done__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .ad-count { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 0; }
+  .ad-count b { font-family: var(--ui-font-head); font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .ad-count span { font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); font-weight: 600; }
+  .ad-done p { margin: 0; max-width: 60ch; }
+  .ad-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ad-how { display: grid; gap: 12px; }
+  .ad-how h2 { font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); }
+  .ad-how ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: ad; }
+  .ad-how li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); counter-increment: ad; }
+  .ad-how li::before { content: counter(ad); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ui-surface-2); font-weight: 700; }
+  .ad-code { margin: 0; padding: 10px 12px; border-radius: var(--ui-r-sm); background: var(--ui-bg); font-family: var(--ui-font-mono); font-size: 12px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ad-gate { display: grid; justify-items: start; gap: 12px; margin-top: 24px; padding: 32px; border-radius: var(--ui-r-lg); background: var(--ui-surface); border: 1px solid var(--ui-line); }
+  .uk-app.is-mobile .ad-gate { padding: 20px; margin-top: 16px; }
+  .ad-gate h2 { font-size: var(--ui-fs-xl); line-height: var(--ui-lh-xl); }
+  .ad-gate p { margin: 0; max-width: 56ch; }
+  .ad-gate .uk-empty__icon { width: 48px; height: 48px; }
+  @media (min-width: 768px) and (max-width: 1099.98px) {
+    .ad-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}

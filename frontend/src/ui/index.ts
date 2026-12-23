@@ -1,0 +1,23 @@
+/** SafePlate UI kit: presentational components (plain props, no data fetching). See docs/DESIGN_SYSTEM.md. */
+export { Icon, ICON_NAMES, hasFilled, type IconName, type IconProps } from "./Icon";
+export { Button, IconButton, TextLink, type ButtonProps, type IconButtonProps } from "./Button";
+export { Chip, FilterPill, ChipRow, ChipGroup, ChipMulti, type ChipOption } from "./Chip";
+export { ResultMark, resultIcon, resultTone, type ResultMarkProps } from "./ResultMark";
+export { RiskMeter, type RiskMeterProps } from "./RiskMeter";
+export { PlacePhoto, mediaSrc, type PlacePhotoProps } from "./PlacePhoto";
+export { FollowToggle, type FollowToggleProps } from "./FollowToggle";
+export { PlaceCard, PlaceRow, placeName, type PlaceCardProps } from "./PlaceCard";
+export { InspectionSlots, type InspectionSlotsProps, type SlotItem } from "./InspectionSlots";
+export { Skeleton, SkeletonLines, SkeletonCard, SkeletonRows, SkeletonTiles, SkeletonCarousel, PageSkeleton, useShimmerSync, type SkeletonKind } from "./Skeleton";
+export { Sheet, type SheetProps } from "./Sheet";
+export { Tabs, type TabItem, type TabsProps } from "./Tabs";
+export { Segmented, type SegmentedOption, type SegmentedProps } from "./Segmented";
+export { TextField, TextArea, FieldError, type TextFieldProps } from "./TextField";
+export { SearchField, type SearchFieldProps } from "./SearchField";
+export { ToastProvider, useToast, type ToastOptions } from "./Toast";
+export { EmptyState, ErrorState, type EmptyStateProps, type ErrorStateProps } from "./EmptyState";
+export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
+export { Carousel, type CarouselProps } from "./Carousel";
+export { cx, vars } from "./cx";
+export { AsOfProvider, asOfSuffix, useAsOf, type AsOf } from "./asOf";
+export * from "./format";

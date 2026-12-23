@@ -1,0 +1,86 @@
+/* Help me choose: design-lab/fx/21-re-rank.js CSS in the A1 tokens. The lab's lime card is the large-area accent
+   ground here (--ui-primary-ground / --ui-on-primary-ground: the Stainless orange with ink on it, light and dark),
+   never a wall of bright orange. Colour transitions on the card's controls use the lab's scale curve. */
+@layer components {
+  .rr { --rr-ease: cubic-bezier(0.19, 1, 0.22, 1); display: flex; flex-direction: column; min-height: 520px; }
+  .rr--desk { height: calc(100dvh - var(--ui-top-h)); }
+  .rr--phone { height: calc(100dvh - var(--ui-top-h) - var(--ui-tabs-h) - var(--ui-safe-bottom) - var(--ui-safe-top)); }
+  .rr-mhead { padding: 0 var(--ui-gutter); }
+  .rr-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-s3) var(--ui-s6); padding: var(--ui-s6) var(--ui-gutter) 0; }
+  .rr-h1 { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .rr-sub { margin: 4px 0 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .rr-label { font-family: var(--ui-font-mono); font-size: var(--ui-fs-xs); line-height: var(--ui-lh-xs); letter-spacing: .08em; text-transform: uppercase; }
+  .rr-credit { padding: 0 var(--ui-gutter) var(--ui-s8); }
+  .rr-credit .uk-credit { margin-top: var(--ui-s4); }
+
+  /* ---------- the field of plates */
+  .rr-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; container-type: inline-size; color: var(--ui-text); }
+  .rr-field { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+  .rr-tile { position: absolute; left: 0; top: 0; width: var(--d, 120px); height: var(--d, 120px); will-change: transform; }
+  .rr-in { position: absolute; inset: 0; display: block; border-radius: 50%; color: inherit; text-decoration: none; transform-origin: 50% 50%; will-change: transform; -webkit-tap-highlight-color: transparent; }
+  .rr-in:focus-visible { outline: calc(3px / var(--s, 1)) solid var(--ui-focus); outline-offset: calc(3px / var(--s, 1)); }
+  .rr-plate { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--ui-surface-2); box-shadow: 0 0 0 calc(1px / var(--s, 1)) var(--ui-line); }
+  .rr-tile[data-level="match"] .rr-plate { box-shadow: 0 0 0 calc(2.5px / var(--s, 1)) var(--ui-primary); }
+  .rr-plate .uk-photo img { max-width: none; transform: rotate(var(--rot, 0deg)) scale(var(--z, 1.02)); object-position: var(--op, 50% 50%); }
+  .rr-in:hover .rr-plate { box-shadow: 0 0 0 calc(2.5px / var(--s, 1)) var(--ui-text); }
+  .rr-cap { position: absolute; left: 50%; top: 50%; width: max-content; max-width: 240px; display: grid; justify-items: center; gap: 5px; text-align: center; opacity: 0; visibility: hidden; pointer-events: none; }
+  .rr-name { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.2; color: var(--ui-text); }
+  .rr-meta { margin: 0; color: var(--ui-muted); }
+
+  /* ---------- the floating question card */
+  .rr-card {
+    position: absolute; z-index: 6; left: 50%; bottom: clamp(14px, 2.2cqw, 28px); width: min(560px, calc(100% - 2 * var(--ui-gutter))); translate: -50% 0;
+    display: grid; gap: 10px; padding: 10px 10px 12px; border-radius: var(--ui-r-lg);
+    background: var(--ui-primary-ground); color: var(--ui-on-primary-ground); box-shadow: var(--ui-shadow-2);
+  }
+  .rr-card :focus-visible { outline-color: var(--ui-on-primary-ground); }
+  .rr-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+  .rr-nav { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid color-mix(in srgb, var(--ui-on-primary-ground) 30%, transparent); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background-color .6s var(--rr-ease), color .6s var(--rr-ease); }
+  .rr-nav:hover { background: var(--ui-on-primary-ground); color: var(--ui-primary-ground); }
+  .rr-nav[aria-disabled="true"] { opacity: .3; cursor: default; background: transparent; color: inherit; }
+  .rr-title { display: grid; justify-items: center; gap: 3px; min-width: 0; margin: 0; text-align: center; }
+  .rr-stepn { display: inline-block; overflow: hidden; vertical-align: bottom; height: 1.3em; }
+  .rr-stepn span { display: block; }
+  .rr-qs { display: grid; }
+  .rr-q { grid-area: 1 / 1; display: grid; gap: 10px; align-content: center; min-width: 0; }
+  .rr-q[data-off] { visibility: hidden; }
+  .rr-qt { margin: 0; text-align: center; font-size: 19px; font-weight: 650; line-height: 1.2; color: inherit; letter-spacing: -0.01em; }
+  .rr-range { display: grid; gap: 2px; padding: 0 8px; }
+  .rr-range input { width: 100%; height: 30px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .rr-range input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ui-on-primary-ground) 30%, transparent); }
+  .rr-range input::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ui-on-primary-ground) 30%, transparent); }
+  .rr-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--ui-on-primary-ground); border: 4px solid var(--ui-primary-ground); box-shadow: 0 0 0 1px var(--ui-on-primary-ground); }
+  .rr-range input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ui-on-primary-ground); border: 4px solid var(--ui-primary-ground); box-shadow: 0 0 0 1px var(--ui-on-primary-ground); }
+  .rr-range input:focus-visible { outline: 3px solid var(--ui-on-primary-ground); outline-offset: 2px; border-radius: 6px; }
+  .rr-ends { display: flex; justify-content: space-between; }
+  .rr-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .rr-chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ui-on-primary-ground) 34%, transparent);
+    border-radius: 999px; background: transparent; color: inherit; font: 600 14px / 1 var(--ui-font); cursor: pointer;
+    transition: background-color .6s var(--rr-ease), color .6s var(--rr-ease), border-color .6s var(--rr-ease);
+  }
+  .rr-chip:hover { border-color: var(--ui-on-primary-ground); }
+  .rr-chip[aria-pressed="true"] { background: var(--ui-on-primary-ground); border-color: var(--ui-on-primary-ground); color: var(--ui-primary-ground); }
+  .rr-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0; padding: 9px 8px 0; border-top: 1px solid color-mix(in srgb, var(--ui-on-primary-ground) 20%, transparent); }
+  @container (max-width: 699px) {
+    .rr-card { bottom: 10px; padding: 8px 8px 10px; gap: 8px; }
+    .rr-qt { font-size: 17px; }
+    .rr-eyebrow { display: none; }
+    .rr-chips { gap: 5px; }
+    .rr-chip { padding: 0 11px; font-size: 13px; }
+    .rr-name { font-size: 14px; }
+    .rr-cap { gap: 4px; max-width: 180px; }
+  }
+
+  /* ---------- first-visit skeleton: a field of round plates + the card */
+  .rr-sk { position: relative; display: flex; flex-direction: column; height: calc(100dvh - var(--ui-top-h)); min-height: 520px; overflow: hidden; }
+  .uk-app.is-mobile .rr-sk { height: calc(100dvh - var(--ui-tabs-h) - var(--ui-safe-bottom) - var(--ui-safe-top)); }
+  .rr-sk__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s3); min-height: var(--ui-top-h); padding: var(--ui-s6) var(--ui-gutter) 0; }
+  .uk-app.is-mobile .rr-sk__head { padding-top: 0; }
+  .rr-sk__field { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-content: start; gap: clamp(12px, 3cqw, 40px); padding: var(--ui-s6) clamp(16px, 4cqw, 64px); }
+  .uk-app.is-mobile .rr-sk__field { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 12px 22px; }
+  .rr-sk__dot { display: block; aspect-ratio: 1; }
+  .rr-sk__dot .uk-skel { display: block; }
+  .rr-sk__card { position: absolute; left: 50%; bottom: 28px; width: min(560px, calc(100% - 2 * var(--ui-gutter))); transform: translateX(-50%); }
+  .uk-app.is-mobile .rr-sk__card { bottom: 10px; }
+}

@@ -1,0 +1,47 @@
+/* SearchCombobox (components/SearchCombobox.tsx): the search field + its suggestions (moved from the Search screen's
+   .sr-sug styles so the desktop top bar has them on every page). Colours only from --ui-* tokens. */
+@layer components {
+  .sx { position: relative; min-width: 0; }
+  .sx-row { display: flex; align-items: center; gap: 4px; }
+  .sx-row .uk-search { flex: 1 1 auto; min-width: 0; }
+  .uk-search .sx-clear { width: 40px; height: 40px; margin-right: -4px; }
+  .sx-cancel { flex: none; min-height: 44px; padding: 0 6px 0 10px; border: 0; background: none; color: var(--ui-text); font-size: var(--ui-fs-md); font-weight: 600; cursor: pointer; }
+
+  /* desktop: a dropdown under the pill; phone: inline under the sticky field (the page hides its results meanwhile) */
+  .sx-pop--drop {
+    position: absolute; z-index: 40; top: calc(100% + 8px); left: -1px; right: -1px; max-height: min(520px, calc(100dvh - 200px));
+    overflow: auto; overscroll-behavior: contain; padding: 6px 0 8px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-lg);
+    background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-2); cursor: default;
+    scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .sx-pop--drop.is-open { animation: sx-in var(--ui-dur-ui) var(--ui-ease) both; }
+  @keyframes sx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .sx-pop--inline { margin: 0 calc(-1 * var(--ui-gutter)); padding: 0 0 24px; }
+
+  .sx-h { padding: 12px 16px 4px; font-family: var(--ui-font-head); font-weight: 700; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); font-variation-settings: var(--ui-display-variation); }
+  .sx-pop--inline .sx-h { padding-inline: var(--ui-gutter); }
+  .sx-grp + .sx-grp { margin-top: 2px; }
+  /* rows: 52 px (44 px targets), the active one tinted with the 2 px focus ring */
+  .sx-opt { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; cursor: pointer; color: var(--ui-text); }
+  .sx-pop--inline .sx-opt { padding-inline: var(--ui-gutter); }
+  .sx-pop--drop .sx-opt { margin: 0 8px; padding-inline: 8px; border-radius: var(--ui-r-md); }
+  .sx-opt:hover { background: var(--ui-tint); }
+  .sx-opt.is-active { background: var(--ui-tint); outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+  .sx-disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ui-surface-2); }
+  .sx-txt { display: grid; min-width: 0; }
+  .sx-main { font-size: var(--ui-fs-md); line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sx-main b { font-weight: 700; }
+  .sx-n { color: var(--ui-muted); font-weight: 400; }
+  .sx-line { color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sx-end .uk-status { font-size: 12px; }
+  .sx-end .uk-status time { font-family: var(--ui-font); font-variant-numeric: tabular-nums; letter-spacing: 0; padding-left: .5em; }
+  /* narrow: the sticker goes under the name */
+  .sx-pop--inline .sx-opt--place { grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px; }
+  .sx-pop--inline .sx-opt--place .sx-end { grid-column: 2; }
+  .sx-foot { margin: 6px 0 0; padding: 6px 8px 0; border-top: 1px solid var(--ui-line); }
+  .sx-pop--inline .sx-foot { padding-inline: calc(var(--ui-gutter) - 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-pop--drop.is-open { animation: none; }
+}
+html[data-rm="1"] .sx-pop--drop.is-open { animation: none; }

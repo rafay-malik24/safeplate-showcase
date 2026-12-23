@@ -1,0 +1,43 @@
+/* Privacy, About, Terms: short factual pages in the kit's card language (the Insights "About these numbers" and
+   Account card heads: icon circle + title, plain paragraphs, icon rows). One readable column. */
+@layer components {
+  .dc { max-width: 760px; }
+  .uk-app.is-desktop .dc { margin-inline: auto; }
+  .dc-head { display: grid; gap: 6px; padding-top: 4px; }
+  .uk-app.is-mobile .dc-head { padding-top: 4px; }
+  .dc-eyebrow { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; min-height: 28px; margin: 0 0 4px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--ui-surface-2); font-size: 13px; line-height: 18px; font-weight: 600; }
+  .dc-title { font-size: var(--ui-fs-2xl); line-height: var(--ui-lh-2xl); }
+  .dc-lead { margin: 0; max-width: 62ch; color: var(--ui-muted); font-size: var(--ui-fs-md); line-height: var(--ui-lh-md); }
+  .dc-secs { display: grid; gap: 16px; margin-top: 24px; }
+  .dc-sec { min-width: 0; padding: 20px 24px 22px; border: 1px solid var(--ui-line); border-radius: var(--ui-r-lg); background: var(--ui-surface); }
+  .uk-app.is-mobile .dc-sec { padding: 16px; }
+  .dc-sec__head { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .dc-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ui-surface-2); color: var(--ui-text); }
+  .dc-sec h2 { font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); }
+  .dc-body { display: grid; gap: 10px; margin-top: 12px; font-size: var(--ui-fs-md); line-height: var(--ui-lh-md); }
+  .dc-body p { margin: 0; max-width: 68ch; }
+  .dc-body .dc-muted { color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .dc-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .dc-list > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--ui-line); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .dc-list > li:first-child { border-top: 0; padding-top: 2px; }
+  .dc-list > li .uk-icon { margin-top: 1px; }
+  .dc-list b { display: block; font-size: var(--ui-fs-md); line-height: 22px; font-weight: 600; }
+  .dc-list span { color: var(--ui-muted); }
+  .dc-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+  .uk-app.is-mobile .dc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dc-stats li { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--ui-r-md); background: var(--ui-bg); }
+  .dc-stats b { font-size: var(--ui-fs-xl); line-height: var(--ui-lh-xl); font-variant-numeric: tabular-nums; }
+  .dc-stats span { color: var(--ui-muted); font-size: 13px; line-height: 18px; }
+  .dc-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dc-credits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .uk-app.is-mobile .dc-credits { grid-template-columns: minmax(0, 1fr); }
+  .dc-credits li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--ui-line); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .dc-credits li span { color: var(--ui-muted); }
+  .dc-credits a { font-weight: 600; }
+  .dc-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 10px; margin-left: -10px; border: 0; border-radius: var(--ui-r-pill); background: none; color: var(--ui-text); font-size: var(--ui-fs-sm); font-weight: 700; cursor: pointer; justify-self: start; }
+  .dc-toggle:hover { background: var(--ui-tint); }
+  .dc-toggle .uk-icon { transition: transform var(--ui-dur-ui) var(--ui-ease); }
+  .dc-toggle[aria-expanded="true"] .uk-icon { transform: rotate(180deg); }
+  .dc-updated { margin: 16px 0 0; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .dc-links { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 16px; }
+}

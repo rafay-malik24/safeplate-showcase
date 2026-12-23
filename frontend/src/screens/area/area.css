@@ -1,0 +1,98 @@
+/* /area (src/screens/area): the name-pop location picker, ported from design-lab/fx/28-name-pop.js (.np-* → .ar-*).
+   Desktop: one block of large type, names separated by short dashes; the photos pop out of the dashes beside the
+   shown name. Narrow stages (< 720 px, data-narrow="1", set by the layout pass): one name per line, the reading line
+   at mid-screen, the readout docked at the bottom. Colours only from --ui-* tokens; status colours only in stickers. */
+@layer components {
+  .ar { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .uk-app.is-desktop .ar { padding-top: var(--ui-s1); }
+  .ar-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 40px; }
+  .ar-head-l { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+  .ar-back { margin-left: calc(-1 * var(--ui-s1)); }
+  .ar-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); font-weight: 700; }
+  .ar-h { font-size: var(--ui-fs-3xl); line-height: var(--ui-lh-3xl); text-wrap: balance; }
+  .ar-h:focus { outline: none; }
+  .ar-head-r { display: grid; gap: 8px; justify-items: end; text-align: right; min-width: 0; }
+  .ar-line { margin: 0; max-width: 46ch; color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+  .ar-asof { margin: 0; font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); font-weight: 700; }
+  .ar-status { margin: var(--ui-s3) 0 0; min-height: var(--ui-lh-md); font-weight: 600; }
+
+  /* the names: clipped at the stage edges (a line-end photo may sit in the gutter, never past the page) */
+  .ar-list { position: relative; margin-inline: calc(-1 * var(--ui-gutter)); padding: clamp(8px, 1.6cqi, 28px) var(--ui-gutter); overflow-x: clip; }
+  .ar-flow {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center;
+    font-size: var(--ar-fs, 64px); line-height: 1.14; --slot: .6em;
+    font-family: var(--ui-font-head); font-weight: var(--ui-display-weight); letter-spacing: var(--ui-display-tracking);
+    font-variation-settings: var(--ui-display-variation);
+  }
+  .ar-item { position: relative; display: flex; align-items: center; padding-inline: var(--slot); }
+  .ar-name {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .14em; min-height: 44px; margin: 0; padding: .02em 0 .06em;
+    border: 0; border-radius: 6px; background: none; color: var(--ui-text);
+    font: inherit; letter-spacing: inherit; font-variation-settings: inherit; line-height: inherit; text-align: left; white-space: nowrap;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ar-name:focus-visible { outline-offset: .06em; }
+  .ar-word { display: block; text-wrap-style: balance; }
+  .ar-name__icon { width: .62em; height: .62em; }
+  /* the current choice: underlined + a check (aria-current), never colour alone */
+  .ar-name[aria-current] .ar-word { text-decoration: underline; text-decoration-thickness: max(2px, .05em); text-underline-offset: .12em; }
+  .ar-name__check { position: absolute; top: .04em; right: -.4em; width: .32em; height: .32em; }
+  .ar-sep { position: absolute; right: 0; top: 50%; width: .3em; height: max(2px, .045em); margin-top: .02em; background: var(--ui-muted); transform: translate(50%, -50%); }
+  .ar-ph {
+    position: absolute; z-index: 2; top: 50%; width: .92em; height: 1.06em; margin-top: -.5em; border-radius: max(6px, .07em);
+    overflow: hidden; background: var(--ui-surface-2); pointer-events: none; visibility: hidden;
+  }
+  .ar-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ar-ph--l { right: calc(100% - var(--slot) + .12em); }
+  .ar-ph--r { left: calc(100% - var(--slot) + .12em); }
+  .ar-rule { display: none; }
+  .ar-error { margin-top: var(--ui-s4); }
+
+  /* the readout: a plain factual line, docked at the bottom of the page. Desktop: sticky in the flow (the type is sized
+     so the names fit above it). Phone: fixed to the page layer above the tab bar (the layer's contain: layout makes it
+     the box), like the tab bar, so names scroll by under it rather than behind a control; its height is reserved. */
+  .ar-read {
+    position: sticky; z-index: 3; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr); align-items: center;
+    gap: 6px 28px; margin-inline: calc(-1 * var(--ui-gutter)); padding: 12px var(--ui-gutter) 14px;
+    border-top: 1px solid var(--ui-line-strong); background: var(--ui-bg);
+  }
+  .uk-app.is-mobile .ar { padding-bottom: calc(var(--ar-read-h, 112px) + var(--ui-s2)); }
+  .uk-app.is-mobile .ar-read { position: fixed; left: 0; right: 0; bottom: calc(var(--ui-tabs-h) + var(--ui-safe-bottom)); margin: 0; }
+  .ar-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; margin: 0; }
+  .ar-hood { font-weight: 650; font-size: var(--ui-fs-lg); line-height: var(--ui-lh-lg); }
+  .ar-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-pill); font-size: var(--ui-fs-xs); line-height: var(--ui-lh-xs); font-weight: 700; }
+  .ar-count { font-family: var(--ui-font-mono); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); white-space: nowrap; }
+  .ar-latest { justify-content: flex-end; }
+  .ar-latest__label { font-size: var(--ui-fs-sm); font-weight: 700; }
+  .ar-place { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 44px; min-width: 0; text-decoration: none; }
+  .ar-place__name { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .ar-note { color: var(--ui-muted); font-size: var(--ui-fs-sm); line-height: var(--ui-lh-sm); }
+
+  /* a stable height on desktop (READ_RESERVE in index.tsx) */
+  .uk-app.is-desktop .ar:not([data-narrow="1"]) .ar-read { min-height: 72px; }
+
+  /* focus never hides under the docked readout (WCAG 2.4.11); the scrollbar never changes the column's width */
+  .sp-scroll:has(.ar) { scroll-padding-bottom: 120px; }
+  .uk-app.is-desktop .sp-scroll:has(.ar) { scrollbar-gutter: stable; }
+  .uk-app.is-mobile .sp-scroll:has(.ar) { scroll-padding-bottom: calc(var(--ui-tabs-h) + var(--ui-safe-bottom) + 150px); }
+
+  /* narrow: one name per line, a reading line at mid-screen; long names may wrap (room kept for both photos) */
+  .ar[data-narrow="1"] .ar-head { display: grid; justify-items: start; }
+  .ar[data-narrow="1"] .ar-head-r { justify-items: start; text-align: left; }
+  .ar[data-narrow="1"] .ar-list { padding-block: 12px 24px; }
+  .ar[data-narrow="1"] .ar-flow { display: block; line-height: 1.24; --slot: 0px; }
+  .ar[data-narrow="1"] .ar-item { display: block; padding: 0; }
+  .ar[data-narrow="1"] .ar-name { white-space: normal; max-width: calc(100% - 2.25em); }
+  .ar[data-narrow="1"] .ar-flow[data-measure="1"] .ar-name { white-space: nowrap; max-width: none; }
+  .ar[data-narrow="1"] .ar-name__check { right: -.44em; }
+  .ar[data-narrow="1"] .ar-sep { display: none; }
+  .ar[data-narrow="1"] .ar-ph--l { left: 0; right: auto; }
+  .ar[data-narrow="1"] .ar-ph--r { left: var(--ar-r, 0); }
+  .ar[data-narrow="1"] .ar-rule { display: block; position: sticky; z-index: 0; top: 45dvh; height: 0; margin-inline: calc(-1 * var(--ui-gutter)); pointer-events: none; }
+  .ar[data-narrow="1"] .ar-rule::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--ui-line-strong); }
+  .ar[data-narrow="1"] .ar-rule::after { content: ""; position: absolute; left: calc(var(--ui-gutter) - 14px); top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-primary); }
+  .ar[data-narrow="1"] .ar-read { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 8px 10px; }
+  .ar[data-narrow="1"] .ar-latest { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: nowrap; }
+  .ar[data-narrow="1"] .ar-place { flex: 1 1 auto; }
+  .ar[data-narrow="1"] .ar-hood { font-size: var(--ui-fs-md); line-height: var(--ui-lh-md); }
+}

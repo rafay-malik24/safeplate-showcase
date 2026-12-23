@@ -1,0 +1,46 @@
+// SafePlate on Cloudflare: one Worker serves the React build (static, free, never runs code) and /api/v1 (the
+// Hono app in src/). Secrets are set with `npx wrangler secret put NAME` (locally: worker/.dev.vars, gitignored):
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET, ADMIN_EMAILS, CF_API_TOKEN, CF_ACCOUNT_ID
+// Deploy steps and the spending safeguards: docs/DEPLOY.md.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "safeplate",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "assets": {
+    "directory": "../frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [{ "binding": "DB", "database_name": "safeplate", "database_id": "2973044c-42ec-48c5-81e5-7685662df509" }],
+
+  // Per-IP and per-user limits, counted per Cloudflare location (period must be 10 or 60 seconds).
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "4101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "AUTH_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "4103", "simple": { "limit": 30, "period": 60 } }
+  ],
+
+  // A request that loops can burn at most 200 ms of CPU (the default ceiling is 30 s).
+  "limits": { "cpu_ms": 200 },
+
+  // The spend guard (src/guard.ts) checks this billing cycle's usage every 10 minutes.
+  "triggers": { "crons": ["*/10 * * * *"] },
+
+  // Workers Logs: 10% of requests, so a traffic flood can't run up log volume. Errors still show in the samples.
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+
+  "vars": {
+    // Replace with the real address once the workers.dev subdomain exists (docs/DEPLOY.md, step 3).
+    "APP_ORIGIN": "https://safeplate.example.workers.dev",
+    "WORKER_NAME": "safeplate",
+    // Estimated monthly overage (US dollars above the $5 plan) at which the site goes offline.
+    "BUDGET_USD": "10",
+    // Day of the month your Cloudflare billing cycle starts (Billing > Subscriptions).
+    "BILLING_DAY": "1"
+  }
+}

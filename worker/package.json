@@ -1,0 +1,27 @@
+{
+  "name": "@safeplate/worker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SafePlate on Cloudflare Workers: the /api/v1 Hono app on D1, plus the built frontend as static assets.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 127.0.0.1",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "d1:build": "tsx scripts/d1-build.ts",
+    "d1:refresh": "tsx scripts/d1-refresh.ts",
+    "d1:local": "wrangler d1 execute safeplate --local --file=../d1/schema.sql && wrangler d1 execute safeplate --local --file=../d1/lookups.sql && wrangler d1 execute safeplate --local --file=../data/build/d1-data.sql"
+  },
+  "dependencies": {
+    "@safeplate/shared": "*",
+    "hono": "^5.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.1",
+    "wrangler": "^4.173.1"
+  }
+}

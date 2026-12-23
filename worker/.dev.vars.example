@@ -1,0 +1,9 @@
+# Copy to worker/.dev.vars for `npm run dev -w @safeplate/worker`. Never commit the real file.
+APP_ORIGIN=http://localhost:5173
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=from-google-cloud-console
+# at least 32 random characters: node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
+SESSION_SECRET=
+# 1 = /api/v1/auth/dev?email=... signs in without Google (only with an http://localhost APP_ORIGIN)
+DEV_LOGIN=1
+ADMIN_EMAILS=you@example.com

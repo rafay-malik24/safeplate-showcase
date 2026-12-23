@@ -31,7 +31,7 @@ CSV (907,582 rows) ─► etl/load.py ─► 14 tables ─► views + procedures
 ## 2. The tables (matches the ER diagram in the proposal)
 
 The README draws them as an ER diagram, with keys and cardinalities
-([Database → Tables and keys](../README.md#tables-and-keys)).
+([Architecture → Data model](architecture.md#5-data-model)).
 
 | Table | One row is… | Key points |
 |---|---|---|
